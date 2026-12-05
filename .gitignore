@@ -20,4 +20,6 @@ var/
 *:Zone.Identifier
 
 /deliverables/
-/docs/
+/docs/*
+!/docs/adr/
+!/docs/openapi.json
