@@ -1,0 +1,298 @@
+{
+  "rulebook": {
+    "id": "POC-CSD",
+    "title": "Proposed POC Code of Student Discipline",
+    "institution": "Hypothetical State University (fictional)",
+    "version": "0.2.2",
+    "status": "approved-for-poc",
+    "disclaimer": "Fictional policy written for an academic proof of concept. Not an existing or official university handbook, and not derived from any real institution's rules."
+  },
+  "calendar": {
+    "section": "§1.3",
+    "timezone": "Asia/Manila",
+    "deadlines": "inclusive local calendar dates; a deadline expires at 00:00 local time on the following day"
+  },
+  "sections": [
+    {"id": "§1",     "title": "General provisions"},
+    {"id": "§1.1",   "title": "Fictional status"},
+    {"id": "§1.2",   "title": "Authority"},
+    {"id": "§1.3",   "title": "Time and deadlines"},
+    {"id": "§2",     "title": "Severity"},
+    {"id": "§2.1",   "title": "Minor"},
+    {"id": "§2.2",   "title": "Major"},
+    {"id": "§2.3",   "title": "Grave"},
+    {"id": "§3",     "title": "Offenses"},
+    {"id": "§3.1",   "title": "Conduct & Decorum"},
+    {"id": "§3.1.1", "title": "Dress code / ID non-compliance"},
+    {"id": "§3.1.2", "title": "Disruptive behavior"},
+    {"id": "§3.1.3", "title": "Disrespect toward personnel"},
+    {"id": "§3.1.4", "title": "Non-compliance with a sanction"},
+    {"id": "§3.2",   "title": "Academic Integrity"},
+    {"id": "§3.2.1", "title": "Cheating"},
+    {"id": "§3.2.2", "title": "Plagiarism"},
+    {"id": "§3.2.3", "title": "Falsification / forgery"},
+    {"id": "§3.3",   "title": "Property"},
+    {"id": "§3.3.1", "title": "Unauthorized facility use"},
+    {"id": "§3.3.2", "title": "Vandalism"},
+    {"id": "§3.3.3", "title": "Theft"},
+    {"id": "§3.4",   "title": "Safety & Prohibited Items"},
+    {"id": "§3.4.1", "title": "Smoking / vaping"},
+    {"id": "§3.4.2", "title": "ID misuse / unauthorized entry"},
+    {"id": "§3.4.3", "title": "Alcohol"},
+    {"id": "§3.4.4", "title": "Deadly weapons"},
+    {"id": "§3.4.5", "title": "Illegal drugs"},
+    {"id": "§3.5",   "title": "Offenses Against Persons"},
+    {"id": "§3.5.1", "title": "Bullying / harassment"},
+    {"id": "§3.5.2", "title": "Fighting"},
+    {"id": "§3.5.3", "title": "Physical assault"},
+    {"id": "§3.5.4", "title": "Hazing"},
+    {"id": "§4",     "title": "Sanctions"},
+    {"id": "§4.1",   "title": "Classes and ladder"},
+    {"id": "§4.2",   "title": "Recurrence"},
+    {"id": "§4.3",   "title": "Baseline"},
+    {"id": "§4.3.1", "title": "Baseline: Minor offenses"},
+    {"id": "§4.3.2", "title": "Baseline: Major offenses"},
+    {"id": "§4.3.3", "title": "Baseline: Academic Integrity, Major"},
+    {"id": "§4.3.4", "title": "Baseline: Grave offenses"},
+    {"id": "§4.3.5", "title": "Baseline: Safety & Prohibited Items, Grave"},
+    {"id": "§4.4",   "title": "First-year provision"},
+    {"id": "§4.5",   "title": "Circumstances"},
+    {"id": "§4.6",   "title": "Departures"},
+    {"id": "§5",     "title": "Parameters and completion"},
+    {"id": "§5.1",   "title": "Warning/Reprimand"},
+    {"id": "§5.2",   "title": "Community Service"},
+    {"id": "§5.2.1", "title": "Required hours"},
+    {"id": "§5.2.2", "title": "Deadline"},
+    {"id": "§5.2.3", "title": "Logging and verification"},
+    {"id": "§5.3",   "title": "Suspension"},
+    {"id": "§5.3.1", "title": "Days"},
+    {"id": "§5.3.2", "title": "Start"},
+    {"id": "§5.3.3", "title": "Served"},
+    {"id": "§5.4",   "title": "Dismissal"},
+    {"id": "§6",     "title": "Appeals"},
+    {"id": "§6.1",   "title": "Filing"},
+    {"id": "§6.2",   "title": "Automatic stay"},
+    {"id": "§6.3",   "title": "Outcomes"},
+    {"id": "§6.3.1", "title": "Completed Community Service under appeal"},
+    {"id": "§6.4",   "title": "Review"},
+    {"id": "§7",     "title": "Standing and clearance"},
+    {"id": "§7.1",   "title": "Standing"},
+    {"id": "§7.2",   "title": "Clearance"},
+    {"id": "§7.3",   "title": "Badge and labels"}
+  ],
+  "severities": [
+    {"code": "MINOR", "rank": 1, "section": "§2.1", "definition": "A breach of order or decorum with no harm to persons and negligible academic or property impact."},
+    {"code": "MAJOR", "rank": 2, "section": "§2.2", "definition": "Harms the academic process, a person's dignity, or property, or defies university authority."},
+    {"code": "GRAVE", "rank": 3, "section": "§2.3", "definition": "Endangers safety, causes injury or serious loss, is criminal in nature, or undermines the integrity of university records."}
+  ],
+  "categories": [
+    {"code": "CD", "name": "Conduct & Decorum",         "section": "§3.1"},
+    {"code": "AI", "name": "Academic Integrity",        "section": "§3.2"},
+    {"code": "PR", "name": "Property",                  "section": "§3.3"},
+    {"code": "SP", "name": "Safety & Prohibited Items", "section": "§3.4"},
+    {"code": "PS", "name": "Offenses Against Persons",  "section": "§3.5"}
+  ],
+  "offenses": [
+    {"code": "CD-01", "section": "§3.1.1", "category": "CD", "severity": "MINOR", "name": "Dress code / ID non-compliance",  "description": "Not wearing the prescribed uniform or not displaying a valid ID on campus."},
+    {"code": "CD-02", "section": "§3.1.2", "category": "CD", "severity": "MINOR", "name": "Disruptive behavior",             "description": "Conduct that disrupts classes or university activities."},
+    {"code": "CD-03", "section": "§3.1.3", "category": "CD", "severity": "MAJOR", "name": "Disrespect toward personnel",     "description": "Verbal abuse or insulting conduct toward faculty, staff, or security."},
+    {"code": "CD-04", "section": "§3.1.4", "category": "CD", "severity": "MAJOR", "name": "Non-compliance with a sanction",  "description": "Failing to serve an imposed sanction by its deadline."},
+    {"code": "AI-01", "section": "§3.2.1", "category": "AI", "severity": "MAJOR", "name": "Cheating",                        "description": "Unauthorized aid or materials during an assessment."},
+    {"code": "AI-02", "section": "§3.2.2", "category": "AI", "severity": "MAJOR", "name": "Plagiarism",                      "description": "Submitting another's work as one's own."},
+    {"code": "AI-03", "section": "§3.2.3", "category": "AI", "severity": "GRAVE", "name": "Falsification / forgery",         "description": "Altering or forging university documents or records."},
+    {"code": "PR-01", "section": "§3.3.1", "category": "PR", "severity": "MINOR", "name": "Unauthorized facility use",       "description": "Using rooms or equipment without permission."},
+    {"code": "PR-02", "section": "§3.3.2", "category": "PR", "severity": "MAJOR", "name": "Vandalism",                       "description": "Intentional damage to university or another person's property."},
+    {"code": "PR-03", "section": "§3.3.3", "category": "PR", "severity": "GRAVE", "name": "Theft",                           "description": "Taking property without consent."},
+    {"code": "SP-01", "section": "§3.4.1", "category": "SP", "severity": "MINOR", "name": "Smoking / vaping",                "description": "Smoking or vaping on campus."},
+    {"code": "SP-02", "section": "§3.4.2", "category": "SP", "severity": "MINOR", "name": "ID misuse / unauthorized entry",  "description": "Lending or using another's ID, or entering restricted areas."},
+    {"code": "SP-03", "section": "§3.4.3", "category": "SP", "severity": "MAJOR", "name": "Alcohol",                         "description": "Possessing alcohol, or being intoxicated, on campus."},
+    {"code": "SP-04", "section": "§3.4.4", "category": "SP", "severity": "GRAVE", "name": "Deadly weapons",                  "description": "Possessing a deadly weapon on campus."},
+    {"code": "SP-05", "section": "§3.4.5", "category": "SP", "severity": "GRAVE", "name": "Illegal drugs",                   "description": "Possessing or using prohibited drugs."},
+    {"code": "PS-01", "section": "§3.5.1", "category": "PS", "severity": "MAJOR", "name": "Bullying / harassment",           "description": "Repeated intimidation or harassment of another person."},
+    {"code": "PS-02", "section": "§3.5.2", "category": "PS", "severity": "MAJOR", "name": "Fighting",                        "description": "A mutual physical altercation."},
+    {"code": "PS-03", "section": "§3.5.3", "category": "PS", "severity": "GRAVE", "name": "Physical assault",                "description": "An attack causing injury."},
+    {"code": "PS-04", "section": "§3.5.4", "category": "PS", "severity": "GRAVE", "name": "Hazing",                          "description": "Initiation practices involving harm or humiliation."}
+  ],
+  "cell_groups": {
+    "MINOR_DEFAULT": ["CD:MINOR", "PR:MINOR", "SP:MINOR"],
+    "MAJOR_DEFAULT": ["CD:MAJOR", "PR:MAJOR", "SP:MAJOR", "PS:MAJOR"],
+    "AI_MAJOR": ["AI:MAJOR"],
+    "GRAVE_DEFAULT": ["AI:GRAVE", "PR:GRAVE", "PS:GRAVE"],
+    "SP_GRAVE": ["SP:GRAVE"]
+  },
+  "sanction_classes": [
+    {"code": "WARNING",           "label": "Warning/Reprimand", "order": 1, "section": "§5.1"},
+    {"code": "COMMUNITY_SERVICE", "label": "Community Service", "order": 2, "section": "§5.2"},
+    {"code": "SUSPENSION",        "label": "Suspension",        "order": 3, "section": "§5.3"},
+    {"code": "DISMISSAL",         "label": "Dismissal",         "order": 4, "section": "§5.4"}
+  ],
+  "severity_ladder": {
+    "section": "§4.1",
+    "order": ["WARNING", "CS_15", "CS_30", "CS_45", "SUS_3", "SUS_5", "SUS_10", "DISMISSAL"]
+  },
+  "recurrence": {
+    "section": "§4.2",
+    "counts": "prior_violations",
+    "scope": "same_category",
+    "window": "entire_record",
+    "exclude_sanction_status": ["VACATED"],
+    "snapshot": "at_substantiation",
+    "recomputed": false
+  },
+  "baseline_rules": [
+    {"rule_id": "R-MIN-0",    "section": "§4.3.1", "cells": "MINOR_DEFAULT", "r": [0, 0],    "years": [1, 2, 3, 4], "class": "WARNING"},
+    {"rule_id": "R-MIN-1",    "section": "§4.3.1", "cells": "MINOR_DEFAULT", "r": [1, 1],    "years": [1, 2, 3, 4], "class": "COMMUNITY_SERVICE"},
+    {"rule_id": "R-MIN-2",    "section": "§4.3.1", "cells": "MINOR_DEFAULT", "r": [2, 2],    "years": [1, 2, 3, 4], "class": "COMMUNITY_SERVICE"},
+    {"rule_id": "R-MIN-3",    "section": "§4.3.1", "cells": "MINOR_DEFAULT", "r": [3, null], "years": [1, 2, 3, 4], "class": "SUSPENSION"},
+    {"rule_id": "R-MAJ-0-Y1", "section": "§4.4",   "cells": "MAJOR_DEFAULT", "r": [0, 0],    "years": [1],          "class": "WARNING", "base_rule": "R-MAJ-0"},
+    {"rule_id": "R-MAJ-0",    "section": "§4.3.2", "cells": "MAJOR_DEFAULT", "r": [0, 0],    "years": [2, 3, 4],    "class": "COMMUNITY_SERVICE"},
+    {"rule_id": "R-MAJ-1",    "section": "§4.3.2", "cells": "MAJOR_DEFAULT", "r": [1, 1],    "years": [1, 2, 3, 4], "class": "SUSPENSION"},
+    {"rule_id": "R-MAJ-2",    "section": "§4.3.2", "cells": "MAJOR_DEFAULT", "r": [2, null], "years": [1, 2, 3, 4], "class": "DISMISSAL"},
+    {"rule_id": "R-AIMAJ-0",  "section": "§4.3.3", "cells": "AI_MAJOR",      "r": [0, 0],    "years": [1, 2, 3, 4], "class": "WARNING"},
+    {"rule_id": "R-AIMAJ-1",  "section": "§4.3.3", "cells": "AI_MAJOR",      "r": [1, 1],    "years": [1, 2, 3, 4], "class": "SUSPENSION"},
+    {"rule_id": "R-AIMAJ-2",  "section": "§4.3.3", "cells": "AI_MAJOR",      "r": [2, null], "years": [1, 2, 3, 4], "class": "DISMISSAL"},
+    {"rule_id": "R-GRV-0",    "section": "§4.3.4", "cells": "GRAVE_DEFAULT", "r": [0, 0],    "years": [1, 2, 3, 4], "class": "SUSPENSION"},
+    {"rule_id": "R-GRV-1",    "section": "§4.3.4", "cells": "GRAVE_DEFAULT", "r": [1, null], "years": [1, 2, 3, 4], "class": "DISMISSAL"},
+    {"rule_id": "R-SPGRV-0",  "section": "§4.3.5", "cells": "SP_GRAVE",      "r": [0, null], "years": [1, 2, 3, 4], "class": "DISMISSAL"}
+  ],
+  "first_year_provision": {
+    "section": "§4.4",
+    "when": {"year_level": 1, "r": 0, "severity": "MAJOR"},
+    "effect": "one class lower, not below WARNING",
+    "implemented_by": ["R-MAJ-0-Y1"]
+  },
+  "parameters": [
+    {"param_id": "P-CS-MIN-A", "section": "§5.2.1", "class": "COMMUNITY_SERVICE", "severity": "MINOR", "r": [0, 1],    "required_hours": 15},
+    {"param_id": "P-CS-MIN-B", "section": "§5.2.1", "class": "COMMUNITY_SERVICE", "severity": "MINOR", "r": [2, null], "required_hours": 30},
+    {"param_id": "P-CS-MAJ",   "section": "§5.2.1", "class": "COMMUNITY_SERVICE", "severity": "MAJOR", "r": [0, null], "required_hours": 30},
+    {"param_id": "P-CS-GRV",   "section": "§5.2.1", "class": "COMMUNITY_SERVICE", "severity": "GRAVE", "r": [0, null], "required_hours": 45},
+    {"param_id": "P-SUS-MIN",  "section": "§5.3.1", "class": "SUSPENSION",        "severity": "MINOR", "r": [0, null], "suspension_days": 3},
+    {"param_id": "P-SUS-MAJ",  "section": "§5.3.1", "class": "SUSPENSION",        "severity": "MAJOR", "r": [0, null], "suspension_days": 5},
+    {"param_id": "P-SUS-GRV",  "section": "§5.3.1", "class": "SUSPENSION",        "severity": "GRAVE", "r": [0, null], "suspension_days": 10}
+  ],
+  "parameter_policy": {
+    "section": "§5",
+    "fixed_at": "finalization",
+    "source": "parameters",
+    "changed_only_by": "MODIFIED appeal, to a strictly lower severity_ladder value"
+  },
+  "circumstances": [
+    {"code": "A1", "type": "aggravating", "section": "§4.5", "text": "Injury or serious harm to another person"},
+    {"code": "A2", "type": "aggravating", "section": "§4.5", "text": "Premeditation, or leading an organized act"},
+    {"code": "A3", "type": "aggravating", "section": "§4.5", "text": "Dishonesty or obstruction during the investigation"},
+    {"code": "A4", "type": "aggravating", "section": "§4.5", "text": "Committed while serving another sanction"},
+    {"code": "M1", "type": "mitigating",  "section": "§4.5", "text": "Voluntary admission before the investigation"},
+    {"code": "M2", "type": "mitigating",  "section": "§4.5", "text": "Restitution or repair made"},
+    {"code": "M3", "type": "mitigating",  "section": "§4.5", "text": "Provocation or partial self-defense"},
+    {"code": "M4", "type": "mitigating",  "section": "§4.5", "text": "Documented personal or health circumstance", "record_details": false}
+  ],
+  "departures": {
+    "section": "§4.6",
+    "model_feature": false,
+    "measured_from": "baseline class",
+    "guided": {"max_class_steps": 1, "requires_circumstance": true, "justification_prefix": "Circumstances:"},
+    "limits": [
+      {"limit_id": "L-1", "severity": "MINOR", "rule": "not DISMISSAL"},
+      {"limit_id": "L-2", "severity": "GRAVE", "rule": "not below COMMUNITY_SERVICE"}
+    ],
+    "exceptional": {"allowed": true, "blocked": false, "justification_prefix": "Exceptional:"}
+  },
+  "completion": {
+    "WARNING": {
+      "section": "§5.1",
+      "completes": "deadline expired with no timely appeal, or UPHELD",
+      "holds_clearance": false
+    },
+    "COMMUNITY_SERVICE": {
+      "section": "§5.2",
+      "completes": "verified_hours >= required_hours",
+      "counts": "VERIFIED logs only",
+      "deadline": {"days": 60, "from": "notice date", "if_upheld": "+ stay days", "if_modified": "resolved date + 60"},
+      "service_date": "on/after notice date; never inside a stay; after the resolved date if added after a MODIFIED outcome",
+      "overdue": "flag only",
+      "holds_clearance": true
+    },
+    "SUSPENSION": {
+      "section": "§5.3",
+      "earliest_start": "appeal deadline + 1 day",
+      "if_upheld": "start + stay days",
+      "completes": "served recorded on/after effective_from + suspension_days",
+      "holds_clearance": true
+    },
+    "DISMISSAL": {
+      "section": "§5.4",
+      "effective": "deadline expired with no timely appeal, or UPHELD",
+      "terminal": true,
+      "holds_clearance": true
+    }
+  },
+  "appeals": {
+    "section": "§6",
+    "deadline": {"section": "§6.1", "days": 10, "count_from": "day after the notice date", "last_day_included": true},
+    "per_sanction": 1,
+    "enforced_by": "UNIQUE(Appeal.sanction_id)",
+    "eligible": [
+      {"status": "FINALIZED", "classes": "ALL"},
+      {"status": "COMPLETED", "classes": ["COMMUNITY_SERVICE"]}
+    ],
+    "grounds": ["PROCEDURAL_ERROR", "NEW_EVIDENCE", "DISPROPORTIONATE_SANCTION"],
+    "automatic_transitions": {
+      "WARNING": "COMPLETED",
+      "DISMISSAL": "EFFECTIVE",
+      "when": "deadline expired and no timely appeal",
+      "timely_appeal_prevails": true
+    },
+    "stay": {
+      "section": "§6.2",
+      "automatic": true,
+      "stay_days": "filed local date to resolved local date, inclusive",
+      "effects": {
+        "WARNING": "completion deferred",
+        "COMMUNITY_SERVICE": "no new service; deadline paused",
+        "SUSPENSION": "cannot start",
+        "DISMISSAL": "cannot become EFFECTIVE"
+      }
+    },
+    "outcomes": [
+      {"code": "UPHELD", "section": "§6.3"},
+      {"code": "MODIFIED", "section": "§6.3", "must_be": "strictly lower on severity_ladder", "not_for": ["WARNING"], "terms_start": "at resolution", "grave_below_community_service": "exceptional only"},
+      {"code": "OVERTURNED", "section": "§6.3", "sanction_status": "VACATED", "counts_for_recurrence": false}
+    ],
+    "on_completed_community_service": {
+      "section": "§6.3.1",
+      "while_pending": "COMPLETED",
+      "UPHELD": "COMPLETED",
+      "MODIFIED": "COMPLETED with lower terms",
+      "OVERTURNED": "VACATED"
+    },
+    "reviewer": {"section": "§6.4", "role": "PREFECT", "prefer_other_than": "decided_by"}
+  },
+  "standing_and_clearance": {
+    "section": "§7",
+    "holds_clearance": [
+      {"class": ["COMMUNITY_SERVICE", "SUSPENSION"], "status": ["FINALIZED"]},
+      {"class": ["DISMISSAL"], "status": ["FINALIZED", "EFFECTIVE"]}
+    ],
+    "never_hold": ["WARNING", "unadjudicated incidents", "appeals by themselves"],
+    "clearance_values": ["CLEARED", "PENDING_SANCTION"],
+    "badge": {
+      "UNDER_SANCTION": "standing is PENDING_SANCTION",
+      "ACTIVE_NOTICE": "incident UNDER_REVIEW, sanction RECOMMENDED, a sanction still appealable, or an appeal PENDING",
+      "CLEAN_STANDING": "otherwise"
+    }
+  },
+  "labels": {
+    "section": "§7.3",
+    "presentation_only": true,
+    "derive_from": "sanction status if a sanction exists, else incident status",
+    "student_infraction": {
+      "UNDER_REVIEW": "Under Review",
+      "RECOMMENDED": "Action Recommended",
+      "NOT_SUBSTANTIATED": "Not Substantiated",
+      "FINALIZED": "In Progress",
+      "COMPLETED": "Cleared",
+      "VACATED": "Cleared",
+      "EFFECTIVE": "Dismissal Effective"
+    }
+  }
+}

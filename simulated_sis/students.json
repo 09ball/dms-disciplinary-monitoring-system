@@ -1,0 +1,18 @@
+{
+  "notice": "Simulated Student Information System for the proof of concept. Every person below is fictional and the university is hypothetical.",
+  "students": [
+    {"student_number": "HSU-2026-0001", "full_name": "Lara Mendoza",    "program": "BS Information Technology",  "year_level": 1, "enrolled": true},
+    {"student_number": "HSU-2026-0002", "full_name": "Paolo Dizon",     "program": "BA Communication",           "year_level": 1, "enrolled": true},
+    {"student_number": "HSU-2026-0003", "full_name": "Kiana Villareal", "program": "BS Business Administration", "year_level": 1, "enrolled": true},
+    {"student_number": "HSU-2025-0001", "full_name": "Joaquin Ramos",   "program": "BS Information Technology",  "year_level": 2, "enrolled": true},
+    {"student_number": "HSU-2025-0002", "full_name": "Bianca Lim",      "program": "BS Education",               "year_level": 2, "enrolled": true},
+    {"student_number": "HSU-2025-0003", "full_name": "Tomas Aguilar",   "program": "BS Business Administration", "year_level": 2, "enrolled": true},
+    {"student_number": "HSU-2024-0001", "full_name": "Elena Cruz",      "program": "BA Communication",           "year_level": 3, "enrolled": true},
+    {"student_number": "HSU-2024-0002", "full_name": "Marco Salazar",   "program": "BS Information Technology",  "year_level": 3, "enrolled": true},
+    {"student_number": "HSU-2024-0003", "full_name": "Dana Ortega",     "program": "BS Education",               "year_level": 3, "enrolled": true},
+    {"student_number": "HSU-2023-0001", "full_name": "Rafael Pineda",   "program": "BS Business Administration", "year_level": 4, "enrolled": true},
+    {"student_number": "HSU-2023-0002", "full_name": "Isabel Torres",   "program": "BA Communication",           "year_level": 4, "enrolled": true},
+    {"student_number": "HSU-2023-0003", "full_name": "Nico Fernandez",  "program": "BS Information Technology",  "year_level": 4, "enrolled": true},
+    {"student_number": "HSU-2024-0099", "full_name": "Carla Reyes",     "program": "BS Education",               "year_level": 3, "enrolled": false}
+  ]
+}

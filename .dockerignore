@@ -1,0 +1,17 @@
+.git
+.agents
+.opencode
+deliverables
+docs
+.env
+.venv
+**/node_modules
+**/__pycache__
+**/*.pyc
+static/build
+static/vendor
+staticfiles
+var
+frontend/.test-build
+docker/nginx/certs
+*:Zone.Identifier

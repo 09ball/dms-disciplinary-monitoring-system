@@ -1,0 +1,157 @@
+name: disciplinary-v2
+
+x-sqlserver-image: &sqlserver-image mcr.microsoft.com/mssql/server:2022-CU20-ubuntu-22.04
+
+x-web-image: &web-image
+  build: .
+  image: disciplinary-v2-web
+
+x-admin-env: &admin-env
+  DJANGO_SECRET_KEY: test-only-secret-key-not-used-in-any-deployment
+  DJANGO_DEBUG: "0"
+  DJANGO_ALLOWED_HOSTS: testserver,localhost
+  DB_HOST: db
+  DB_NAME: ${DB_NAME:-disciplinary_v2}
+  DB_USER: sa
+  DB_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+  DB_TRUST_SERVER_CERTIFICATE: "yes"
+
+services:
+  db:
+    image: *sqlserver-image
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+    volumes:
+      - mssql-data:/var/opt/mssql
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  db-init:
+    image: *sqlserver-image
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+      APP_DB: ${DB_NAME:-disciplinary_v2}
+      APP_USER: ${DB_USER:-disciplinary_app}
+      APP_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MIGRATION_USER: ${DB_MIGRATION_USER:-disciplinary_migrator}
+      MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?set DB_MIGRATION_PASSWORD in .env}
+    volumes:
+      - ./docker/mssql/init.sql:/init.sql:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - /opt/mssql-tools18/bin/sqlcmd -C -b -S db -U sa -P "$$MSSQL_SA_PASSWORD" -v APP_DB="$$APP_DB" APP_USER="$$APP_USER" APP_PASSWORD="$$APP_PASSWORD" MIGRATION_USER="$$MIGRATION_USER" MIGRATION_PASSWORD="$$MIGRATION_PASSWORD" -i /init.sql
+    networks: [data]
+    restart: "no"
+
+  migrate:
+    <<: *web-image
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    entrypoint: ["sh", "-c", "python manage.py migrate --noinput && python manage.py sync_offenses"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+      DJANGO_DEBUG: "0"
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-disciplinary_v2}
+      DB_USER: ${DB_MIGRATION_USER:-disciplinary_migrator}
+      DB_PASSWORD: ${DB_MIGRATION_PASSWORD:?set DB_MIGRATION_PASSWORD in .env}
+      DB_TRUST_SERVER_CERTIFICATE: "yes"
+    networks: [data]
+    restart: "no"
+
+  web:
+    <<: *web-image
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_BEHIND_PROXY: "1"
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-disciplinary_v2}
+      DB_USER: ${DB_USER:-disciplinary_app}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      DB_TRUST_SERVER_CERTIFICATE: "yes"
+      EVIDENCE_ROOT: /var/lib/disciplinary/evidence
+    volumes:
+      - static:/app/staticfiles
+      - evidence:/var/lib/disciplinary/evidence
+    networks: [application, data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=4).status == 200 else 1)"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      HTTPS_PORT: ${HTTPS_PORT:-8443}
+    ports:
+      - "${HTTP_PORT:-8081}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./docker/nginx/proxy_params.conf:/etc/nginx/proxy_params:ro
+      - ./docker/nginx/certs:/etc/nginx/certs:ro
+      - static:/srv/static:ro
+    networks: [presentation, application]
+    restart: unless-stopped
+
+  test:
+    <<: *web-image
+    profiles: ["test"]
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    entrypoint: []
+    command: ["python", "manage.py", "test", "--noinput"]
+    working_dir: /app
+    environment: *admin-env
+    volumes:
+      - ./:/app:ro
+    networks: [data]
+
+  manage:
+    <<: *web-image
+    profiles: ["test"]
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    entrypoint: []
+    working_dir: /app
+    environment: *admin-env
+    volumes:
+      - ./:/app
+    networks: [data]
+
+networks:
+  presentation: {}
+  application:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  mssql-data: {}
+  static: {}
+  evidence: {}

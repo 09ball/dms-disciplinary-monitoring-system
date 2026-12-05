@@ -1,0 +1,2 @@
+.field-error { color: var(--bs-danger); font-size: 0.875rem; }
+.field-error[hidden] { display: none; }

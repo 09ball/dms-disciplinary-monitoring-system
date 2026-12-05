@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+<h1 class="h3">You do not have permission to do that</h1>
+<p>Your account's role does not allow this page. If you think this is a mistake, contact the System Administrator.</p>
+<a class="btn btn-primary" href="{% url 'home' %}">Back to my portal</a>
+{% endblock %}
