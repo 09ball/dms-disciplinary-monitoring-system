@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}My record{% endblock %}
+{% block nav_links %}
+  <li class="nav-item"><a class="nav-link" href="{% url 'students:home' %}">My record</a></li>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">My record</h1>
+  <span class="badge {% if student.standing_status == 'CLEARED' %}text-bg-success{% else %}text-bg-warning{% endif %} fs-6">
+    {{ student.get_standing_status_display }}
+  </span>
+</div>
+
+<dl class="row">
+  <dt class="col-sm-3">Student</dt>
+  <dd class="col-sm-9">{{ student.full_name }} ({{ student.student_number }})
+    <span class="text-body-secondary">· {{ student.program }} · Year {{ student.year_level }}</span></dd>
+</dl>
+
+<h2 class="h5">Sanctions</h2>
+{% if sanctions %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Offense</th><th>Sanction</th><th>Status</th><th>Service / terms</th><th>Appeal</th></tr></thead>
+    <tbody>
+    {% for sanction in sanctions %}
+      <tr>
+        <td>{{ sanction.violation.incident.offense.offense_name }}
+          <div class="small text-body-secondary">{{ sanction.violation.recorded_at|date:"Y-m-d" }}</div></td>
+        <td>{% if sanction.final_sanction %}{{ sanction.get_final_sanction_display }}{% else %}<span class="badge text-bg-warning">Decision pending</span>{% endif %}</td>
+        <td>{{ sanction.get_status_display }}</td>
+        <td>
+          {% if sanction.final_sanction == "COMMUNITY_SERVICE" %}
+            {{ sanction.verified_hours_value }} of {{ sanction.required_hours }} verified hours
+            <div class="small text-body-secondary">{{ sanction.service_activity }} · Deadline {{ sanction.service_deadline_value|date:"Y-m-d" }}</div>
+          {% elif sanction.final_sanction == "SUSPENSION" %}
+            {{ sanction.suspension_days }} day(s) from {{ sanction.effective_from|date:"Y-m-d" }}
+          {% else %}—{% endif %}
+        </td>
+        <td>
+          {% if sanction.appeal_record %}
+            {{ sanction.appeal_record.get_status_display }}
+          {% elif sanction.can_appeal %}
+            <form method="post" action="{% url 'students:appeal_create' sanction.sanction_id %}" enctype="multipart/form-data">
+              {% csrf_token %}
+              <label class="visually-hidden" for="appeal-reason-{{ sanction.sanction_id }}">Reason</label>
+              <textarea class="form-control form-control-sm mb-1" id="appeal-reason-{{ sanction.sanction_id }}" name="reason" rows="2" required></textarea>
+              <label class="visually-hidden" for="appeal-document-{{ sanction.sanction_id }}">Supporting proof document (optional)</label>
+              <input class="form-control form-control-sm mb-1" type="file" id="appeal-document-{{ sanction.sanction_id }}" name="document" accept=".jpg,.jpeg,.png,.pdf">
+              <div class="form-text mb-1">Optional proof: JPEG, PNG or PDF, up to {{ appeal_document_max_mb }} MB.</div>
+              <button class="btn btn-sm btn-outline-primary" type="submit">File appeal</button>
+            </form>
+          {% else %}
+            <span class="text-body-secondary">Not appealable</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-body-secondary">You have no sanctions on record.</p>
+{% endif %}
+
+<p class="small text-body-secondary mt-4">
+  The Decision Tree advisory is experimental and never finalizes a sanction. The Prefect of Discipline
+  makes the decision under the fictional POC-CSD rulebook.
+</p>
+{% endblock %}
