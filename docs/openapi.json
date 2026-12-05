@@ -1,0 +1,410 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Disciplinary Monitoring System - D3 JSON API",
+    "version": "1.0.0",
+    "description": "Synchronous D3 endpoints. Authentication is the accepted ADR 0001 deviation from the JWT language in the deliverables: the portals and this JSON API share Django session cookies with CSRF protection and the same server-side role checks. Send the Django `sessionid` cookie; unsafe methods (POST) also need the CSRF token in the `X-CSRFToken` header. No bearer token is issued. Role failures are JSON 401 (not signed in) or 403 (wrong role)."
+  },
+  "servers": [{ "url": "/" }],
+  "security": [{ "sessionCookie": [] }],
+  "paths": {
+    "/api/incidents": {
+      "post": {
+        "summary": "Submit an incident report with optional evidence",
+        "description": "Reporter (faculty or campus security) only. Unchanged D3 contract.",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["student_number", "offense", "incident_datetime", "location", "description"],
+                "properties": {
+                  "student_number": { "type": "string" },
+                  "offense": { "type": "integer" },
+                  "incident_datetime": { "type": "string", "format": "date-time" },
+                  "location": { "type": "string" },
+                  "description": { "type": "string" },
+                  "evidence": {
+                    "type": "array",
+                    "items": { "type": "string", "format": "binary" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "incident_id": { "type": "integer" },
+                    "status": { "type": "string" },
+                    "detail_url": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/FieldErrors" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/incidents/{incident_id}": {
+      "get": {
+        "summary": "Read one incident report",
+        "description": "Prefect of Discipline may read any incident. A Reporter may read only a report they submitted. A Student, Clearance Officer, System Administrator or any other authenticated role is refused with JSON 403; the refused attempt is recorded in the append-only audit trail as ACCESS_DENIED with the actor and the requested incident id. A denial never says whether that id exists and never contains the narrative or any other incident detail. Evidence filesystem paths are never returned.",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "description": "The incident report identifier.",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The incident report for an authorized reader",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IncidentDetail" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/sanctions/evaluate": {
+      "post": {
+        "summary": "Return the persisted sanction advisory",
+        "description": "Prefect of Discipline only. Read-only: the incident must already have been substantiated through the Prefect portal action (`POST /prefect/incidents/{incident_id}/substantiate/`), which is the explicit action that creates the violation and advisory. Returns the persisted rule/model trace and writes nothing, so repeated calls are idempotent; it never substantiates, creates records, or finalizes anything. If the incident is still under review, was not substantiated, or has no persisted violation/advisory, the response is 409 and no state changes.",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["incident_id"],
+                "properties": { "incident_id": { "type": "integer" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The persisted advisory",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SanctionEvaluation" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/sanctions/confirm": {
+      "post": {
+        "summary": "Confirm the Prefect's final sanction decision",
+        "description": "Prefect of Discipline only. Delegates to the existing finalization service, so the rulebook baseline, section 4.6 departure limits, required justification, override reason and audit entry are all preserved.",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["sanction_id", "final_sanction"],
+                "properties": {
+                  "sanction_id": { "type": "integer" },
+                  "final_sanction": {
+                    "type": "string",
+                    "enum": ["WARNING", "COMMUNITY_SERVICE", "SUSPENSION", "DISMISSAL"]
+                  },
+                  "circumstances": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Rulebook circumstance codes for a guided departure."
+                  },
+                  "justification": {
+                    "type": "string",
+                    "description": "Required for a departure; the rulebook prefix must be present."
+                  },
+                  "service_activity": {
+                    "type": "string",
+                    "description": "Required when the final sanction is Community Service."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sanction_id": { "type": "integer" },
+                    "status": { "type": "string" },
+                    "final_sanction": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/clearance/{student_id}": {
+      "get": {
+        "summary": "Query binary clearance status",
+        "description": "Clearance Officer/Registrar may query any student. A Student may query only their own record. The response contains the binary `status` only (D5 TC-05): never a name, program, sanction class, narrative or appeal detail. Every successful query is audited.",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          {
+            "name": "student_id",
+            "in": "path",
+            "required": true,
+            "description": "University student number (the identifier used by the clearance portal).",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary clearance status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["CLEARED", "PENDING_SANCTION"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/appeals": {
+      "post": {
+        "summary": "File the student's one timely appeal",
+        "description": "Student only, for the student's own sanction. The existing 10-day window, one-appeal rule and pending-appeal stay are preserved. A proof document is optional and is stored outside the static tree under a server-chosen name; the response never contains a filesystem path.",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["sanction_id", "reason"],
+                "properties": {
+                  "sanction_id": { "type": "integer" },
+                  "reason": { "type": "string" },
+                  "document": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Optional proof: JPEG, PNG or PDF, up to 5 MB."
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["sanction_id", "reason"],
+                "properties": {
+                  "sanction_id": { "type": "integer" },
+                  "reason": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Appeal filed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appeal_id": { "type": "integer" },
+                    "status": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/FieldErrors" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessionid",
+        "description": "Django session cookie. The JSON API is not a JWT API: this is the accepted ADR 0001 deviation. Unsafe methods must also present the CSRF token in X-CSRFToken."
+      }
+    },
+    "schemas": {
+      "SanctionEvaluation": {
+        "type": "object",
+        "required": [
+          "incident_id",
+          "sanction_id",
+          "status",
+          "recommended_sanction",
+          "model_version",
+          "rule_trace"
+        ],
+        "properties": {
+          "incident_id": { "type": "integer" },
+          "sanction_id": { "type": "integer" },
+          "status": { "type": "string" },
+          "recommended_sanction": {
+            "type": "string",
+            "enum": ["WARNING", "COMMUNITY_SERVICE", "SUSPENSION", "DISMISSAL"]
+          },
+          "model_version": { "type": "string" },
+          "rule_trace": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The persisted advisory trace. It contains no synthetic leaf-confidence field."
+          }
+        }
+      },
+      "IncidentDetail": {
+        "type": "object",
+        "required": [
+          "incident_id",
+          "status",
+          "student",
+          "offense",
+          "incident_datetime",
+          "location",
+          "description",
+          "evidence_count"
+        ],
+        "properties": {
+          "incident_id": { "type": "integer" },
+          "status": { "type": "string" },
+          "student": {
+            "type": "object",
+            "required": ["student_number", "full_name"],
+            "properties": {
+              "student_number": { "type": "string" },
+              "full_name": { "type": "string" }
+            }
+          },
+          "offense": {
+            "type": "object",
+            "required": ["handbook_section", "name", "category", "severity"],
+            "properties": {
+              "handbook_section": { "type": "string" },
+              "name": { "type": "string" },
+              "category": { "type": "string" },
+              "severity": { "type": "string" }
+            }
+          },
+          "incident_datetime": { "type": "string", "format": "date-time" },
+          "location": { "type": "string" },
+          "description": { "type": "string" },
+          "evidence_count": { "type": "integer" }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "The request was refused.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "error": { "type": "string" } }
+            }
+          }
+        }
+      },
+      "FieldErrors": {
+        "description": "One or more request fields are invalid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "errors": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Not signed in (JSON 401).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "error": { "type": "string" } }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Signed in but the role or ownership check refused (JSON 403).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "error": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
