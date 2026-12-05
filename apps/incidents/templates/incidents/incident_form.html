@@ -1,0 +1,68 @@
+{% extends "incidents/reporter_base.html" %}
+{% load static %}
+{% block title %}Report an incident{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Report an incident</h1>
+<form id="incident-form" method="post" enctype="multipart/form-data" novalidate
+      data-api-url="{% url 'api_incident_create' %}"
+      data-max-files="{{ limits.max_files }}"
+      data-max-file-bytes="{{ limits.max_file_bytes }}"
+      data-max-total-bytes="{{ limits.max_total_bytes }}"
+      data-allowed-types="{{ limits.allowed_types }}"
+      data-allowed-extensions="{{ limits.allowed_extensions }}">
+  {% csrf_token %}
+  <div id="form-errors" class="alert alert-danger" role="alert" aria-live="polite"{% if not general_errors %} hidden{% endif %}>{% for message in general_errors %}<div>{{ message }}</div>{% endfor %}</div>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.student_number.id_for_label }}">Student number</label>
+      <input class="form-control" type="text" name="student_number" id="{{ form.student_number.id_for_label }}"
+             value="{{ form.student_number.value|default:'' }}" maxlength="20" autocomplete="off" required>
+      <div class="field-error" data-error-for="student_number"{% if not errors.student_number %} hidden{% endif %}>{% for message in errors.student_number %}<div>{{ message }}</div>{% endfor %}</div>
+      <div class="form-text">The number is checked against the Student Information System.</div>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.offense.id_for_label }}">Offense</label>
+      {{ form.offense }}
+      <div class="field-error" data-error-for="offense"{% if not errors.offense %} hidden{% endif %}>{% for message in errors.offense %}<div>{{ message }}</div>{% endfor %}</div>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.incident_datetime.id_for_label }}">When it happened</label>
+      {{ form.incident_datetime }}
+      <div class="field-error" data-error-for="incident_datetime"{% if not errors.incident_datetime %} hidden{% endif %}>{% for message in errors.incident_datetime %}<div>{{ message }}</div>{% endfor %}</div>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.location.id_for_label }}">Where</label>
+      <input class="form-control" type="text" name="location" id="{{ form.location.id_for_label }}"
+             value="{{ form.location.value|default:'' }}" maxlength="200" required>
+      <div class="field-error" data-error-for="location"{% if not errors.location %} hidden{% endif %}>{% for message in errors.location %}<div>{{ message }}</div>{% endfor %}</div>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label" for="{{ form.description.id_for_label }}">What happened</label>
+      <textarea class="form-control" name="description" id="{{ form.description.id_for_label }}" rows="5" maxlength="4000" required>{{ form.description.value|default:'' }}</textarea>
+      <div class="field-error" data-error-for="description"{% if not errors.description %} hidden{% endif %}>{% for message in errors.description %}<div>{{ message }}</div>{% endfor %}</div>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label" for="id_evidence">Evidence (optional)</label>
+      <input class="form-control" type="file" name="evidence" id="id_evidence" multiple
+             accept="{{ limits.allowed_types }},{{ limits.allowed_extensions }}">
+      <div class="form-text">Up to {{ limits.max_files }} files: JPEG, PNG or PDF, at most {{ limits.max_file_bytes|filesizeformat }} each and {{ limits.max_total_bytes|filesizeformat }} in total.</div>
+      <div id="evidence-client-errors" class="field-error" aria-live="polite" hidden></div>
+      <div class="field-error" data-error-for="evidence"{% if not errors.evidence %} hidden{% endif %}>{% for message in errors.evidence %}<div>{{ message }}</div>{% endfor %}</div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <button class="btn btn-primary" type="submit">Submit report</button>
+    <a class="btn btn-link" href="{% url 'incidents:reporter_home' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{% static 'build/js/incident-form.js' %}"></script>
+{% endblock %}

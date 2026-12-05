@@ -1,0 +1,26 @@
+{% extends "incidents/reporter_base.html" %}
+{% block title %}Look up a student{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Look up a student</h1>
+<form method="get" class="row g-2 mb-4">
+  <div class="col-sm-6 col-md-4">
+    <label class="visually-hidden" for="student_number">Student number</label>
+    <input class="form-control" id="student_number" name="student_number" value="{{ student_number }}"
+           placeholder="Student number" autocomplete="off" autofocus>
+  </div>
+  <div class="col-auto"><button class="btn btn-primary" type="submit">Look up</button></div>
+</form>
+
+{% if record %}
+<div class="card" style="max-width: 32rem;">
+  <div class="card-body">
+    <h2 class="h5 card-title">{{ record.full_name }}</h2>
+    <p class="card-text mb-1">{{ record.student_number }}</p>
+    <p class="card-text mb-3">{{ record.program }} · Year {{ record.year_level }}</p>
+    <a class="btn btn-primary" href="{% url 'incidents:incident_create' %}?student_number={{ record.student_number|urlencode }}">Report an incident for this student</a>
+  </div>
+</div>
+{% elif message %}
+<div class="alert alert-warning" role="alert">{{ message }}</div>
+{% endif %}
+{% endblock %}

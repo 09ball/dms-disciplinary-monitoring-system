@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block nav_links %}
+  <li class="nav-item"><a class="nav-link" href="{% url 'incidents:reporter_home' %}">My reports</a></li>
+  <li class="nav-item"><a class="nav-link" href="{% url 'incidents:student_lookup' %}">Look up a student</a></li>
+  <li class="nav-item"><a class="nav-link" href="{% url 'incidents:incident_create' %}">Report an incident</a></li>
+{% endblock %}
