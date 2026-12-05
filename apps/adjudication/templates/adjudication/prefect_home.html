@@ -1,0 +1,92 @@
+{% extends "adjudication/prefect_base.html" %}
+{% load portal_tags %}
+{% block title %}Adjudication desk{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Adjudication desk</h1>
+
+<section class="mb-4">
+  <h2 class="h5">Incidents under review</h2>
+  {% if under_review %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>#</th><th>Student</th><th>Offense</th><th>Reported by</th><th></th></tr></thead>
+      <tbody>
+      {% for incident in under_review %}
+        <tr>
+          <td>{{ incident.incident_id }}</td>
+          <td>{{ incident.student.student_number }} · {{ incident.student.full_name }}</td>
+          <td>{{ incident.offense.offense_name }} ({{ incident.offense.get_severity_display }})</td>
+          <td>{{ incident.reported_by.full_name }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{% url 'adjudication:case_detail' incident.incident_id %}">Review</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="text-body-secondary">No incidents are waiting for substantiation.</p>{% endif %}
+</section>
+
+<section class="mb-4">
+  <h2 class="h5">Recommendations awaiting a decision</h2>
+  {% if recommendations %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Sanction</th><th>Student</th><th>Suggested</th><th></th></tr></thead>
+      <tbody>
+      {% for sanction in recommendations %}
+        <tr>
+          <td>{{ sanction.sanction_id }}</td>
+          <td>{{ sanction.violation.incident.student.full_name }}</td>
+          <td>{{ sanction.get_recommended_sanction_display }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{% url 'adjudication:sanction_detail' sanction.sanction_id %}">Decide</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="text-body-secondary">No recommendations are awaiting a decision.</p>{% endif %}
+</section>
+
+<section class="mb-4">
+  <h2 class="h5">Appeals pending</h2>
+  {% if appeals %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Appeal</th><th>Student</th><th>Filed</th><th></th></tr></thead>
+      <tbody>
+      {% for appeal in appeals %}
+        <tr>
+          <td>{{ appeal.appeal_id }}</td>
+          <td>{{ appeal.sanction.violation.incident.student.full_name }}</td>
+          <td>{{ appeal.filed_at|date:"Y-m-d H:i" }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{% url 'adjudication:sanction_detail' appeal.sanction_id %}">Resolve</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="text-body-secondary">No appeals are pending.</p>{% endif %}
+</section>
+
+<section>
+  <h2 class="h5">Service entries awaiting verification</h2>
+  {% if pending_service %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Sanction</th><th>Student</th><th>Date</th><th>Hours</th><th></th></tr></thead>
+      <tbody>
+      {% for log in pending_service %}
+        <tr>
+          <td>{{ log.sanction.sanction_id }}</td>
+          <td>{{ log.sanction.violation.incident.student.full_name }}</td>
+          <td>{{ log.service_date|date:"Y-m-d" }}</td>
+          <td>{{ log.hours_rendered }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{% url 'adjudication:sanction_detail' log.sanction_id %}">Review</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="text-body-secondary">No service entries are waiting for verification.</p>{% endif %}
+</section>
+{% endblock %}

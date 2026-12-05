@@ -1,0 +1,52 @@
+{% extends "adjudication/prefect_base.html" %}
+{% block title %}Incident {{ incident.incident_id }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Incident {{ incident.incident_id }}</h1>
+  <span class="badge text-bg-secondary fs-6">{{ incident.get_status_display }}</span>
+</div>
+
+<dl class="row">
+  <dt class="col-sm-3">Student</dt>
+  <dd class="col-sm-9">{{ incident.student.full_name }} ({{ incident.student.student_number }})<br>
+    <span class="text-body-secondary">{{ incident.student.program }} · Year {{ incident.student.year_level }}</span></dd>
+  <dt class="col-sm-3">Offense</dt>
+  <dd class="col-sm-9">{{ incident.offense.offense_name }}
+    <span class="text-body-secondary">({{ incident.offense.handbook_section }}, {{ incident.offense.get_severity_display }})</span></dd>
+  <dt class="col-sm-3">Reported by</dt>
+  <dd class="col-sm-9">{{ incident.reported_by.full_name }}</dd>
+  <dt class="col-sm-3">When</dt>
+  <dd class="col-sm-9">{{ incident.incident_datetime|date:"Y-m-d H:i" }}</dd>
+  <dt class="col-sm-3">Where</dt>
+  <dd class="col-sm-9">{{ incident.location }}</dd>
+  <dt class="col-sm-3">What happened</dt>
+  <dd class="col-sm-9">{{ incident.description|linebreaksbr }}</dd>
+  <dt class="col-sm-3">Evidence</dt>
+  <dd class="col-sm-9">
+    {% if files %}
+      <ul class="list-unstyled mb-0">
+      {% for file in files %}
+        <li><a href="{% url 'adjudication:case_evidence' incident.incident_id file.index %}">Evidence file {{ forloop.counter }}</a>
+          <span class="text-body-secondary">({{ file.label }})</span></li>
+      {% endfor %}
+      </ul>
+    {% else %}<span class="text-body-secondary">None attached.</span>{% endif %}
+  </dd>
+</dl>
+
+{% if incident.status == "UNDER_REVIEW" %}
+<div class="d-flex gap-2">
+  <form method="post" action="{% url 'adjudication:substantiate' incident.incident_id %}">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit">Substantiate and generate advisory</button>
+  </form>
+  <form method="post" action="{% url 'adjudication:not_substantiate' incident.incident_id %}">
+    {% csrf_token %}
+    <button class="btn btn-outline-secondary" type="submit">Not substantiated</button>
+  </form>
+</div>
+{% elif sanction %}
+<p class="mt-3"><a class="btn btn-primary" href="{% url 'adjudication:sanction_detail' sanction.sanction_id %}">Open the sanction decision</a></p>
+{% endif %}
+<a class="d-inline-block mt-3" href="{% url 'adjudication:home' %}">&larr; Adjudication desk</a>
+{% endblock %}
