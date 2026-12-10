@@ -15,7 +15,7 @@ from testsupport.factories import make_incident, make_offense, make_user
 
 class EndToEndWorkflowTests(TestCase):
 
-    def test_a_guided_decision_stays_clearance_and_an_overturn_clears_it(self):
+    def test_an_override_stays_clearance_and_an_overturn_clears_it(self):
         prefect = make_user(Role.PREFECT)
         reporter = make_user(Role.REPORTER)
         student = make_user(Role.STUDENT).student
@@ -34,8 +34,7 @@ class EndToEndWorkflowTests(TestCase):
             prefect,
             result.sanction,
             final_sanction="COMMUNITY_SERVICE",
-            circumstances=["M1"],
-            justification="Circumstances: voluntary admission before investigation.",
+            justification="Voluntary admission before the investigation.",
             service_activity="Library",
         )
         self.assertEqual(lookup_clearance(officer, student.student_number).standing, "PENDING_SANCTION")

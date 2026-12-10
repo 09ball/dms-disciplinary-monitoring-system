@@ -9,6 +9,7 @@ from accounts.models import Role
 from adjudication.models import Sanction, SanctionStatus
 from appeals.models import Appeal
 from appeals.services import file_appeal
+from audit.models import AuditAction, AuditTrail
 from testsupport.factories import (
     make_finalized_sanction,
     make_incident,
@@ -69,7 +70,29 @@ class PrefectPortalTests(TestCase):
         self.assertEqual(sanction.status, SanctionStatus.FINALIZED)
         self.assertEqual(sanction.final_sanction, "WARNING")
 
-    def test_a_guided_departure_through_the_form_records_its_reason(self):
+    def test_an_override_through_the_form_records_its_written_reason(self):
+        self.client.post(reverse("adjudication:substantiate", args=[self.incident.pk]))
+        sanction = Sanction.objects.get()
+        reason = "Voluntary admission before the investigation."
+        response = self.client.post(
+            reverse("adjudication:finalize", args=[sanction.pk]),
+            {
+                "final_sanction": "COMMUNITY_SERVICE",
+                "service_activity": "Library",
+                "justification": f"  {reason}  ",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        sanction.refresh_from_db()
+        self.assertEqual(sanction.final_sanction, "COMMUNITY_SERVICE")
+        self.assertEqual(sanction.status, SanctionStatus.FINALIZED)
+        self.assertEqual(sanction.override_reason, reason)
+        detail = self.client.get(reverse("adjudication:sanction_detail", args=[sanction.pk]))
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "Community Service")
+        self.assertContains(detail, "Verified hours")
+
+    def test_an_override_without_a_written_reason_is_refused_without_a_server_error(self):
         self.client.post(reverse("adjudication:substantiate", args=[self.incident.pk]))
         sanction = Sanction.objects.get()
         response = self.client.post(
@@ -77,18 +100,19 @@ class PrefectPortalTests(TestCase):
             {
                 "final_sanction": "COMMUNITY_SERVICE",
                 "service_activity": "Library",
-                "circumstances": ["M1"],
-                "justification": "Circumstances: voluntary admission.",
+                "justification": "   \n\t ",
             },
         )
         self.assertEqual(response.status_code, 302)
         sanction.refresh_from_db()
-        self.assertEqual(sanction.final_sanction, "COMMUNITY_SERVICE")
-        self.assertEqual(sanction.status, SanctionStatus.FINALIZED)
-        detail = self.client.get(reverse("adjudication:sanction_detail", args=[sanction.pk]))
-        self.assertEqual(detail.status_code, 200)
-        self.assertContains(detail, "Community Service")
-        self.assertContains(detail, "Verified hours")
+        self.assertEqual(sanction.status, SanctionStatus.RECOMMENDED)
+        self.assertIsNone(sanction.final_sanction)
+        self.assertIsNone(sanction.override_reason)
+        self.assertFalse(
+            AuditTrail.objects.filter(
+                action__in=[AuditAction.DECISION_APPROVED, AuditAction.DECISION_OVERRIDDEN]
+            ).exists()
+        )
 
     def test_a_forged_post_without_csrf_is_refused(self):
         strict = Client(enforce_csrf_checks=True)

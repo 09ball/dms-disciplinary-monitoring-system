@@ -218,7 +218,7 @@ def _apply_modified(
         and class_rank(new_sanction_class) < class_rank(SanctionClass.COMMUNITY_SERVICE)
     ):
         text = (resolution or "").strip()
-        prefix = rulebook.exceptional_prefix
+        prefix = rulebook.appeal_exceptional_prefix
         if not text.startswith(prefix) or not text[len(prefix):].strip():
             raise AppealError(
                 f"A Grave offense cannot be modified below Community Service without a '{prefix}' justification."

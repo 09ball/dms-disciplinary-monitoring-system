@@ -130,11 +130,8 @@ class Rulebook:
         self.circumstances = tuple(dict(item) for item in data["circumstances"])
         self.departure_policy = dict(data["departures"])
         self.departure_limits = tuple(dict(item) for item in data["departures"]["limits"])
-        self.guided_max_class_steps = int(data["departures"]["guided"]["max_class_steps"])
-        self.guided_requires_circumstance = bool(data["departures"]["guided"]["requires_circumstance"])
-        self.guided_prefix = data["departures"]["guided"]["justification_prefix"]
-        self.exceptional_allowed = bool(data["departures"]["exceptional"]["allowed"])
-        self.exceptional_prefix = data["departures"]["exceptional"]["justification_prefix"]
+        self.departure_reason_required = bool(data["departures"]["justification"]["required"])
+        self.appeal_exceptional_prefix = data["appeals"]["exceptional_justification_prefix"]
 
     @property
     def category_codes(self) -> tuple[str, ...]:
@@ -220,16 +217,13 @@ class Rulebook:
             else:
                 problems.append(f"Parameter {param.param_id} is for {param.sanction_class}, which has no parameters")
 
-        if self.guided_max_class_steps < 0:
-            problems.append("Departures: guided.max_class_steps cannot be negative")
-        for prefix_name, prefix in (
-            ("guided.justification_prefix", self.guided_prefix),
-            ("exceptional.justification_prefix", self.exceptional_prefix),
+        if not self.departure_reason_required:
+            problems.append("Departures: a written justification must be required")
+        if (
+            not isinstance(self.appeal_exceptional_prefix, str)
+            or not self.appeal_exceptional_prefix.strip()
         ):
-            if not isinstance(prefix, str) or not prefix.strip():
-                problems.append(f"Departures: {prefix_name} must be non-empty text")
-        if not self.exceptional_allowed:
-            problems.append("Departures: the exceptional pathway is disabled but this POC requires it")
+            problems.append("Appeals: exceptional_justification_prefix must be non-empty text")
         known_classes = set(self._class_codes)
         for limit in self.departure_limits:
             if limit.get("severity") not in self._severity_codes:

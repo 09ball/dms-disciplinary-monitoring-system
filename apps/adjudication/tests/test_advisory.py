@@ -134,7 +134,7 @@ class RecommendationTests(SimpleTestCase):
         self.assertEqual(result.actionability["kind"], "non_actionable")
         self.assertNotIn("DISMISSAL", {o["sanction_class"] for o in result.permitted_outcomes})
 
-    def test_a_conflicting_suggestion_inside_the_guided_range_names_the_justification_needed(self):
+    def test_a_conflicting_suggestion_inside_the_limits_names_the_written_reason_needed(self):
         with mock.patch(
             "adjudication.advisory._predict_with_trace",
             return_value=("COMMUNITY_SERVICE", []),
@@ -142,8 +142,8 @@ class RecommendationTests(SimpleTestCase):
             result = self.recommend()
         self.assertTrue(result.conflict)
         self.assertTrue(result.actionability["actionable"])
-        self.assertEqual(result.actionability["kind"], "guided")
-        self.assertIn("Circumstances:", result.actionability["reason"])
+        self.assertEqual(result.actionability["kind"], "override")
+        self.assertIn("written reason", result.actionability["reason"])
 
 
 class RulebookOnlyTests(SimpleTestCase):

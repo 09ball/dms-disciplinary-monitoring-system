@@ -14,10 +14,6 @@ CLASS_ORDER = {
 }
 CLASS_BY_ORDER = {order: name for name, order in CLASS_ORDER.items()}
 
-GUIDED_PREFIX = "Circumstances:"
-EXCEPTIONAL_PREFIX = "Exceptional:"
-GUIDED_MAX_CLASS_STEPS = 1
-
 APPEAL_WINDOW_DAYS = 10
 COMMUNITY_SERVICE_DEADLINE_DAYS = 60
 SUSPENSION_EARLIEST_START_DAYS = APPEAL_WINDOW_DAYS + 1
@@ -100,16 +96,8 @@ def baseline_outcome(
     )
 
 
-def _guided_prefix(rulebook: Rulebook | None = None) -> str:
-    return getattr(rulebook, "guided_prefix", GUIDED_PREFIX)
-
-
-def _exceptional_prefix(rulebook: Rulebook | None = None) -> str:
-    return getattr(rulebook, "exceptional_prefix", EXCEPTIONAL_PREFIX)
-
-
-def _guided_max_steps(rulebook: Rulebook | None = None) -> int:
-    return getattr(rulebook, "guided_max_class_steps", GUIDED_MAX_CLASS_STEPS)
+def _departure_reason_required(rulebook: Rulebook | None = None) -> bool:
+    return getattr(rulebook, "departure_reason_required", True)
 
 
 def limit_allows(*, severity: str, sanction_class: str, rulebook: Rulebook | None = None) -> bool:
@@ -138,44 +126,27 @@ def limit_allows(*, severity: str, sanction_class: str, rulebook: Rulebook | Non
 def permitted_class_options(
     *, severity: str, baseline_class: str, rulebook: Rulebook | None = None
 ) -> list[dict]:
-    guided_prefix = _guided_prefix(rulebook)
-    exceptional_prefix = _exceptional_prefix(rulebook)
-    max_steps = _guided_max_steps(rulebook)
-    guided_requires_circumstance = getattr(rulebook, "guided_requires_circumstance", True)
     options = [
         {
             "sanction_class": baseline_class,
             "kind": "baseline",
-            "requires": "No departure justification.",
+            "requires": "No written reason is required.",
         }
     ]
-    for candidate, order in sorted(CLASS_ORDER.items(), key=lambda item: item[1]):
+    for candidate, _order in sorted(CLASS_ORDER.items(), key=lambda item: item[1]):
         if candidate == baseline_class:
             continue
         if not limit_allows(
             severity=severity, sanction_class=candidate, rulebook=rulebook
         ):
             continue
-        steps = abs(order - CLASS_ORDER[baseline_class])
-        if steps <= max_steps:
-            options.append(
-                {
-                    "sanction_class": candidate,
-                    "kind": "guided",
-                    "requires": (
-                        (f"At least one listed circumstance and " if guided_requires_circumstance else "")
-                        + f"a justification starting '{guided_prefix}'."
-                    ),
-                }
-            )
-        else:
-            options.append(
-                {
-                    "sanction_class": candidate,
-                    "kind": "exceptional",
-                    "requires": f"A written justification starting '{exceptional_prefix}'.",
-                }
-            )
+        options.append(
+            {
+                "sanction_class": candidate,
+                "kind": "override",
+                "requires": "A written reason within the section 4.6 limits.",
+            }
+        )
     return options
 
 
@@ -193,9 +164,13 @@ def validate_departure(
     if final_class == baseline_class:
         return DecisionPolicy(True, "baseline", "This is the rulebook baseline.")
 
-    guided_prefix = _guided_prefix(rulebook)
-    exceptional_prefix = _exceptional_prefix(rulebook)
-    max_steps = _guided_max_steps(rulebook)
+    text = (justification or "").strip()
+    if _departure_reason_required(rulebook) and not text:
+        return DecisionPolicy(
+            False,
+            "invalid_justification",
+            "A written reason is required for a decision that departs from the rulebook baseline.",
+        )
 
     if not limit_allows(severity=severity, sanction_class=final_class, rulebook=rulebook):
         if severity == "MINOR":
@@ -209,45 +184,10 @@ def validate_departure(
     if unknown:
         return DecisionPolicy(False, "refused", f"Unknown circumstance code(s): {', '.join(unknown)}.")
 
-    text = (justification or "").strip()
-    steps = abs(class_rank(final_class) - class_rank(baseline_class))
-
-    if text.startswith(exceptional_prefix):
-        if not text[len(exceptional_prefix):].strip():
-            return DecisionPolicy(False, "refused", f"Write the reason after '{exceptional_prefix}'.")
-        return DecisionPolicy(
-            True,
-            "exceptional",
-            "Exceptional departure permitted with the written justification and the section 4.6 limits.",
-        )
-
-    if text.startswith(guided_prefix):
-        if getattr(rulebook, "guided_requires_circumstance", True) and not codes:
-            return DecisionPolicy(
-                False, "refused", "A guided departure needs at least one listed circumstance."
-            )
-        if steps > max_steps:
-            return DecisionPolicy(
-                False,
-                "refused",
-                f"A guided departure may move only {max_steps} class step(s) from the baseline; "
-                f"use '{exceptional_prefix}' for anything further.",
-            )
-        return DecisionPolicy(
-            True, "guided", "Guided departure permitted with the recorded circumstance(s)."
-        )
-
-    if steps > max_steps:
-        return DecisionPolicy(
-            False,
-            "refused",
-            f"More than {max_steps} class step(s) from the baseline needs a justification starting "
-            f"'{exceptional_prefix}'.",
-        )
     return DecisionPolicy(
-        False,
-        "refused",
-        f"A guided departure needs a justification starting '{guided_prefix}' and at least one circumstance.",
+        True,
+        "override",
+        "Departure permitted with the written reason and the section 4.6 limits.",
     )
 
 
@@ -266,24 +206,10 @@ def recommendation_actionability(
             "kind": "non_actionable",
             "reason": "Outside the section 4.6 limits, so it cannot be finalized.",
         }
-    steps = abs(class_rank(model_class) - class_rank(baseline_class))
-    if steps <= _guided_max_steps(rulebook):
-        circumstance_text = (
-            "circumstances and "
-            if getattr(rulebook, "guided_requires_circumstance", True)
-            else ""
-        )
-        return {
-            "actionable": True,
-            "kind": "guided",
-            "reason": (
-                f"Permitted only with {circumstance_text}a '{_guided_prefix(rulebook)}' justification."
-            ),
-        }
     return {
         "actionable": True,
-        "kind": "exceptional",
-        "reason": f"Permitted only with a '{_exceptional_prefix(rulebook)}' written justification.",
+        "kind": "override",
+        "reason": "Permitted with a written reason within the section 4.6 limits.",
     }
 
 

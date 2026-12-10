@@ -3,7 +3,7 @@
     "id": "POC-CSD",
     "title": "Proposed POC Code of Student Discipline",
     "institution": "Hypothetical State University (fictional)",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "status": "approved-for-poc",
     "disclaimer": "Fictional policy written for an academic proof of concept. Not an existing or official university handbook, and not derived from any real institution's rules."
   },
@@ -190,12 +190,11 @@
     "section": "§4.6",
     "model_feature": false,
     "measured_from": "baseline class",
-    "guided": {"max_class_steps": 1, "requires_circumstance": true, "justification_prefix": "Circumstances:"},
+    "justification": {"required": true},
     "limits": [
       {"limit_id": "L-1", "severity": "MINOR", "rule": "not DISMISSAL"},
       {"limit_id": "L-2", "severity": "GRAVE", "rule": "not below COMMUNITY_SERVICE"}
-    ],
-    "exceptional": {"allowed": true, "blocked": false, "justification_prefix": "Exceptional:"}
+    ]
   },
   "completion": {
     "WARNING": {
@@ -230,6 +229,7 @@
     "section": "§6",
     "deadline": {"section": "§6.1", "days": 10, "count_from": "day after the notice date", "last_day_included": true},
     "per_sanction": 1,
+    "exceptional_justification_prefix": "Exceptional:",
     "enforced_by": "UNIQUE(Appeal.sanction_id)",
     "eligible": [
       {"status": "FINALIZED", "classes": "ALL"},

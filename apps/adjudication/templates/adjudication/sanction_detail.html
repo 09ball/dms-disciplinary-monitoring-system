@@ -58,11 +58,9 @@
 <div class="card mb-4">
   <div class="card-header">Rulebook departures</div>
   <div class="card-body">
-    <p class="mb-2">A decision may depart from the baseline only within the section 4.6 limits. A guided
-      departure may move up to {{ rulebook_trace.departure_policy.guided.max_class_steps }} class step(s)
-      and needs a listed circumstance plus a justification beginning
-      <code>{{ rulebook_trace.departure_policy.guided.justification_prefix }}</code>; anything further
-      needs <code>{{ rulebook_trace.departure_policy.exceptional.justification_prefix }}</code>.</p>
+    <p class="mb-2">A decision may depart from the baseline only within the section 4.6 limits and must
+      carry a written reason. The reason is stored with the decision; class-step distance and listed
+      circumstances do not gate it.</p>
     <ul class="mb-2">
     {% for option in rulebook_trace.permitted_outcomes %}
       <li><strong>{{ option.sanction_class|class_label:class_labels }}</strong> ({{ option.kind }}) — {{ option.requires }}</li>
@@ -98,7 +96,7 @@
           <input class="form-control" type="text" name="service_activity" id="id_service_activity" maxlength="200">
         </div>
         <div class="col-12">
-          <label class="form-label">Circumstances (for a guided departure)</label>
+          <label class="form-label">Circumstances (optional context)</label>
           {% for circumstance in circumstances %}
           <div class="form-check">
             <input class="form-check-input" type="checkbox" name="circumstances" value="{{ circumstance.code }}" id="circumstance-{{ circumstance.code }}">
@@ -109,9 +107,9 @@
           {% endfor %}
         </div>
         <div class="col-12">
-          <label class="form-label" for="id_justification">Justification / circumstances text</label>
+          <label class="form-label" for="id_justification">Written reason for a departure</label>
           <textarea class="form-control" name="justification" id="id_justification" rows="3"
-                    placeholder="Circumstances: ... or Exceptional: ..."></textarea>
+                    placeholder="Explain why this sanction differs from the rulebook baseline."></textarea>
         </div>
       </div>
       <button class="btn btn-primary mt-3" type="submit">Finalize sanction</button>

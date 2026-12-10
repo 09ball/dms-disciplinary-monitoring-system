@@ -2,7 +2,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models.signals import post_save
 from django.test import TestCase, override_settings
 from django.utils import timezone
@@ -147,44 +147,50 @@ class FinalizationTests(TestCase):
         self.assertIsNone(sanction.override_reason)
         self.assertEqual(AuditTrail.objects.get().action, AuditAction.DECISION_APPROVED)
 
-    def test_a_guided_departure_requires_a_circumstance_and_the_circumstances_prefix(self):
+    def test_an_off_baseline_decision_needs_a_nonblank_written_reason(self):
         sanction = self.recommended()
-        with self.assertRaises(WorkflowError):
-            self.finalize(sanction, final_sanction="COMMUNITY_SERVICE", service_activity="Library")
-        with self.assertRaises(WorkflowError):
-            self.finalize(
-                sanction,
-                final_sanction="COMMUNITY_SERVICE",
-                service_activity="Library",
-                circumstances=["M1"],
-                justification="I felt like it.",
-            )
+        audit_before = AuditTrail.objects.count()
 
+        for blank in ("", "   \n\t "):
+            with self.subTest(justification=blank), self.assertRaises(ValidationError):
+                self.finalize(
+                    sanction,
+                    final_sanction="COMMUNITY_SERVICE",
+                    service_activity="Library",
+                    justification=blank,
+                )
+            sanction.refresh_from_db()
+            self.assertEqual(sanction.status, SanctionStatus.RECOMMENDED)
+            self.assertIsNone(sanction.final_sanction)
+            self.assertIsNone(sanction.decided_by)
+            self.assertIsNone(sanction.decided_at)
+            self.assertIsNone(sanction.override_reason)
+            self.assertEqual(AuditTrail.objects.count(), audit_before)
+
+        reason = "Voluntary admission before the investigation."
         self.finalize(
             sanction,
             final_sanction="COMMUNITY_SERVICE",
             service_activity="Library",
-            circumstances=["M1"],
-            justification="Circumstances: voluntary admission.",
+            justification=f"  {reason}  ",
         )
         sanction.refresh_from_db()
         self.assertEqual(sanction.final_sanction, SanctionClass.COMMUNITY_SERVICE)
         self.assertEqual(sanction.required_hours, 15)
         self.assertEqual(sanction.service_activity, "Library")
+        self.assertEqual(sanction.override_reason, reason)
         self.assertEqual(AuditTrail.objects.get().action, AuditAction.DECISION_OVERRIDDEN)
 
-    def test_more_than_one_step_needs_the_exceptional_pathway(self):
+    def test_a_larger_departure_needs_only_a_written_reason(self):
         sanction = self.recommended(category="PR", severity="MAJOR")
-        with self.assertRaises(WorkflowError):
-            self.finalize(sanction, final_sanction="DISMISSAL", justification="Too harsh.")
-        self.finalize(
-            sanction,
-            final_sanction="DISMISSAL",
-            justification="Exceptional: repeated harm and obstruction.",
-        )
+        with self.assertRaises(ValidationError):
+            self.finalize(sanction, final_sanction="DISMISSAL")
+
+        reason = "Repeated harm and obstruction documented in the case record."
+        self.finalize(sanction, final_sanction="DISMISSAL", justification=f"  {reason}  ")
         sanction.refresh_from_db()
         self.assertEqual(sanction.final_sanction, SanctionClass.DISMISSAL)
-        self.assertEqual(sanction.override_reason, "Exceptional: repeated harm and obstruction.")
+        self.assertEqual(sanction.override_reason, reason)
 
     def test_section_4_6_limits_cannot_be_overridden(self):
         minor = self.recommended()
@@ -192,7 +198,7 @@ class FinalizationTests(TestCase):
             self.finalize(
                 minor,
                 final_sanction="DISMISSAL",
-                justification="Exceptional: no.",
+                justification="This written reason cannot override the limit.",
             )
 
         grave = self.recommended(category="PR", severity="GRAVE")
@@ -200,7 +206,7 @@ class FinalizationTests(TestCase):
             self.finalize(
                 grave,
                 final_sanction="WARNING",
-                justification="Exceptional: no.",
+                justification="This written reason cannot override the limit.",
             )
 
     def test_community_service_terms_require_an_activity(self):
@@ -209,8 +215,7 @@ class FinalizationTests(TestCase):
             self.finalize(
                 sanction,
                 final_sanction="COMMUNITY_SERVICE",
-                circumstances=["M1"],
-                justification="Circumstances: admitted.",
+                justification="Community service is appropriate.",
             )
 
     def test_only_an_active_prefect_may_finalize(self):

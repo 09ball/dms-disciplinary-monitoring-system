@@ -14,9 +14,14 @@ The model artifact carries its model version and the rulebook version it was tra
 malformed or stale artifact withholds the model suggestion and reports it as unavailable; unrelated
 workflows continue, and the Prefect can still decide from the rulebook baseline and departure policy.
 A suggestion outside the rulebook's permitted outcomes is shown but marked non-actionable, never
-silently coerced into a different class. A decision that departs from the rulebook baseline must use
-the section 4.6 guided pathway (one class step, a listed circumstance, `Circumstances:` justification)
-or the exceptional pathway (`Exceptional:` justification) within the severity limits.
+silently coerced into a different class. A decision that departs from the rulebook baseline must carry
+a nonblank written reason. The stripped reason is stored on the sanction, the decision is audited as
+`DECISION_OVERRIDDEN`, and any class permitted by the section 4.6 severity limits may be chosen;
+class-step distance, listed circumstances and justification prefixes do not gate the decision. Limits
+L-1 (a Minor offense never receives Dismissal) and L-2 (a Grave offense is never sanctioned below
+Community Service) remain hard. A baseline decision stores no override reason and is audited as
+`DECISION_APPROVED`. A missing or blank reason is a validation failure that leaves the sanction
+unchanged and writes no decision audit entry.
 
 Deadline transitions run through the idempotent `advance_deadlines` Django management command. The
 deployment host invokes it hourly; no Celery/Redis broker or worker is part of the approved

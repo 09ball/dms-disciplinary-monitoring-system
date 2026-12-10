@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -202,6 +203,8 @@ def finalize(request, sanction_id):
             justification=request.POST.get("justification", ""),
             service_activity=request.POST.get("service_activity", ""),
         )
+    except ValidationError as error:
+        messages.error(request, "; ".join(error.messages))
     except WorkflowError as error:
         messages.error(request, str(error))
     else:

@@ -1,4 +1,4 @@
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
@@ -76,6 +76,8 @@ def sanction_confirm(request):
         )
     except WorkflowError as error:
         return json_error(str(error), 409)
+    except ValidationError as error:
+        return json_error("; ".join(error.messages), 400)
     except PermissionDenied:
         return json_error("You do not have permission to do this.", 403)
     return JsonResponse(

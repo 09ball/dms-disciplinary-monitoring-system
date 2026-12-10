@@ -52,7 +52,7 @@ class RulebookCatalogTests(SimpleTestCase):
         cls.rb = get_rulebook()
 
     def test_it_identifies_itself_as_a_fictional_proposed_policy(self):
-        self.assertEqual(self.rb.version, "0.2.2")
+        self.assertEqual(self.rb.version, "0.2.3")
         self.assertIn("Fictional policy", self.rb.disclaimer)
         self.assertIn("Not an existing or official university handbook", self.rb.disclaimer)
         self.assertEqual(self.rb.timezone, "Asia/Manila")
@@ -113,6 +113,16 @@ class BaselinePolicyTests(SimpleTestCase):
         self.assertEqual({r.sanction_class for r in self.rb.baseline_rules},
                          {"WARNING", "COMMUNITY_SERVICE", "SUSPENSION", "DISMISSAL"})
 
+    def test_an_off_baseline_decision_needs_a_written_reason_within_the_hard_limits(self):
+        departures = self.rb.departure_policy
+        self.assertTrue(departures["justification"]["required"])
+        self.assertNotIn("guided", departures)
+        self.assertNotIn("exceptional", departures)
+        self.assertEqual(
+            [(limit["limit_id"], limit["rule"]) for limit in departures["limits"]],
+            [("L-1", "not DISMISSAL"), ("L-2", "not below COMMUNITY_SERVICE")],
+        )
+
     def test_the_first_year_provision_only_lowers_non_academic_major_first_offenses(self):
         self.assertEqual(outcome_from_rulebook(self.rb, "PR", "MAJOR", 0, 1), "WARNING")
         self.assertEqual(outcome_from_rulebook(self.rb, "PR", "MAJOR", 0, 2), "CS:30")
@@ -162,6 +172,16 @@ class RulebookValidationTests(SimpleTestCase):
         data = self.data()
         data["parameters"][0]["required_hours"] = 20
         self.assert_refused(data, "required_hours 20 is not one of")
+
+    def test_a_departure_policy_without_a_required_written_reason_is_refused(self):
+        data = self.data()
+        data["departures"]["justification"]["required"] = False
+        self.assert_refused(data, "a written justification must be required")
+
+    def test_an_empty_appeal_exceptional_prefix_is_refused(self):
+        data = self.data()
+        data["appeals"]["exceptional_justification_prefix"] = " "
+        self.assert_refused(data, "exceptional_justification_prefix must be non-empty text")
 
     def test_overlapping_rules_are_reported_by_the_coverage_check(self):
         data = self.data()

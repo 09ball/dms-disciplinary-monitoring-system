@@ -2,7 +2,7 @@ import json
 from dataclasses import dataclass
 from datetime import datetime
 
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -214,6 +214,8 @@ def finalize_sanction(
             justification=justification,
         )
         if not decision.allowed:
+            if decision.kind == "invalid_justification":
+                raise ValidationError(decision.message)
             raise WorkflowError(decision.message)
 
         try:

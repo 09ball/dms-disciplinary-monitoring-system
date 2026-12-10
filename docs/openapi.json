@@ -141,11 +141,11 @@
                   "circumstances": {
                     "type": "array",
                     "items": { "type": "string" },
-                    "description": "Rulebook circumstance codes for a guided departure."
+                    "description": "Optional rulebook circumstance codes recorded as context."
                   },
                   "justification": {
                     "type": "string",
-                    "description": "Required for a departure; the rulebook prefix must be present."
+                    "description": "Required nonblank written reason for a decision that departs from the rulebook baseline."
                   },
                   "service_activity": {
                     "type": "string",

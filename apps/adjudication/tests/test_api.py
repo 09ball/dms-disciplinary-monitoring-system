@@ -213,27 +213,43 @@ class SanctionApiTests(TestCase):
         self.assertEqual(sanction.final_sanction, "WARNING")
         self.assertEqual(AuditTrail.objects.get(action=AuditAction.DECISION_APPROVED).performed_by, self.prefect)
 
-    def test_confirm_preserves_departure_rules_and_justification(self):
+    def test_confirm_requires_a_written_reason_for_a_departure(self):
         sanction_id = self.substantiate().pk
 
-        refused = self.post_json(
-            self.confirm_url,
-            {
-                "sanction_id": sanction_id,
-                "final_sanction": "COMMUNITY_SERVICE",
-                "service_activity": "Library",
-            },
+        for blank in ("", "   \n\t "):
+            with self.subTest(justification=blank):
+                response = self.post_json(
+                    self.confirm_url,
+                    {
+                        "sanction_id": sanction_id,
+                        "final_sanction": "COMMUNITY_SERVICE",
+                        "service_activity": "Library",
+                        "justification": blank,
+                    },
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("written reason", response.json()["error"])
+
+        sanction = Sanction.objects.get()
+        self.assertEqual(sanction.status, SanctionStatus.RECOMMENDED)
+        self.assertIsNone(sanction.final_sanction)
+        self.assertIsNone(sanction.override_reason)
+        self.assertFalse(
+            AuditTrail.objects.filter(
+                action__in=[AuditAction.DECISION_APPROVED, AuditAction.DECISION_OVERRIDDEN]
+            ).exists()
         )
-        self.assertEqual(refused.status_code, 409)
-        self.assertEqual(Sanction.objects.get().status, SanctionStatus.RECOMMENDED)
+
+    def test_confirm_accepts_an_ordinary_written_reason_for_a_departure(self):
+        sanction_id = self.substantiate().pk
+        reason = "Voluntary admission before the investigation."
 
         response = self.post_json(
             self.confirm_url,
             {
                 "sanction_id": sanction_id,
                 "final_sanction": "COMMUNITY_SERVICE",
-                "circumstances": ["M1"],
-                "justification": "Circumstances: voluntary admission.",
+                "justification": f"  {reason}  ",
                 "service_activity": "Library",
             },
         )
@@ -242,8 +258,10 @@ class SanctionApiTests(TestCase):
         self.assertEqual(sanction.final_sanction, "COMMUNITY_SERVICE")
         self.assertEqual(sanction.required_hours, 15)
         self.assertEqual(sanction.service_activity, "Library")
-        self.assertEqual(sanction.override_reason, "Circumstances: voluntary admission.")
-        self.assertTrue(AuditTrail.objects.filter(action=AuditAction.DECISION_OVERRIDDEN).exists())
+        self.assertEqual(sanction.override_reason, reason)
+        entry = AuditTrail.objects.get(action=AuditAction.DECISION_OVERRIDDEN)
+        self.assertEqual(entry.performed_by, self.prefect)
+        self.assertEqual((entry.entity_name, entry.record_id), ("Sanction", sanction.pk))
 
     def test_confirm_rejects_missing_fields_and_a_second_finalization(self):
         self.assertEqual(
