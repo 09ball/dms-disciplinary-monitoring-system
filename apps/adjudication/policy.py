@@ -51,6 +51,45 @@ class DecisionPolicy:
     message: str
 
 
+@dataclass(frozen=True)
+class DepartureRules:
+    """The departure policy frozen into a sanction's recorded rule trace.
+
+    ``validate_departure`` only reads these values, so supplying them from the
+    trace keeps finalization aligned with the baseline and limits the Prefect
+    was shown even after the current rulebook changes.
+    """
+
+    departure_reason_required: bool = True
+    departure_limits: tuple[dict, ...] = ()
+    circumstance_codes: tuple[str, ...] = ()
+
+
+def departure_rules_from_trace(trace, *, circumstance_codes=()) -> DepartureRules | None:
+    rulebook_trace = trace.get("rulebook") if isinstance(trace, dict) else None
+    if not isinstance(rulebook_trace, dict):
+        return None
+    recorded = rulebook_trace.get("departure_policy")
+    if not isinstance(recorded, dict) or not recorded:
+        return None
+
+    justification = recorded.get("justification")
+    reason_required = True
+    if isinstance(justification, dict):
+        reason_required = bool(justification.get("required", True))
+
+    raw_limits = recorded.get("limits")
+    limits: tuple[dict, ...] = ()
+    if isinstance(raw_limits, list):
+        limits = tuple(dict(item) for item in raw_limits if isinstance(item, dict))
+
+    return DepartureRules(
+        departure_reason_required=reason_required,
+        departure_limits=limits,
+        circumstance_codes=tuple(circumstance_codes),
+    )
+
+
 def class_rank(sanction_class: str) -> int:
     try:
         return CLASS_ORDER[sanction_class]
@@ -151,7 +190,7 @@ def permitted_class_options(
 
 
 def validate_departure(
-    rulebook: Rulebook,
+    rulebook: Rulebook | DepartureRules,
     *,
     severity: str,
     baseline_class: str,
@@ -159,6 +198,11 @@ def validate_departure(
     circumstances=(),
     justification: str = "",
 ) -> DecisionPolicy:
+    """Apply the departure policy for a final decision.
+
+    ``rulebook`` may be a live rulebook or a :class:`DepartureRules` snapshot
+    recorded with the sanction.
+    """
     if final_class not in SanctionClass.values:
         return DecisionPolicy(False, "refused", "Choose one of the four approved sanction classes.")
     if final_class == baseline_class:

@@ -16,6 +16,7 @@ from students.services import refresh_standing
 from . import policy
 from .advisory import AdvisoryError, AdvisoryInput, Recommendation, recommend
 from .models import Sanction, SanctionClass, SanctionStatus, Violation
+from .trace import read_trace
 
 
 class WorkflowError(Exception):
@@ -164,6 +165,54 @@ def not_substantiate_incident(prefect, incident, *, now: datetime | None = None)
     return incident
 
 
+def _decision_basis(sanction, incident, violation, rulebook):
+    """Return the baseline, severity and departure rules shown for a sanction.
+
+    The rule trace stored when the advisory was generated is the snapshot the
+    Prefect sees on the sanction page, so it is the source of truth for the
+    baseline and departure limits. Older or synthetic records without a usable
+    snapshot fall back to the current rulebook.
+    """
+    trace = read_trace(sanction)
+    recorded_rulebook = trace.get("rulebook") if isinstance(trace, dict) else None
+    recorded_baseline = (
+        recorded_rulebook.get("baseline_sanction")
+        if isinstance(recorded_rulebook, dict)
+        else None
+    )
+    recorded_input = trace.get("input") if isinstance(trace, dict) else None
+    recorded_severity = (
+        recorded_input.get("severity") if isinstance(recorded_input, dict) else None
+    )
+
+    if recorded_baseline in SanctionClass.values:
+        baseline_class = recorded_baseline
+        severity = (
+            recorded_severity
+            if recorded_severity in rulebook.severity_codes
+            else incident.offense.severity
+        )
+    else:
+        baseline = policy.baseline_outcome(
+            rulebook,
+            category=incident.offense.category,
+            severity=incident.offense.severity,
+            recurrence=violation.recurrence_count,
+            year_level=violation.year_level,
+        )
+        if baseline is None:
+            raise WorkflowError("The rulebook has no unique baseline for this violation.")
+        baseline_class = baseline.sanction_class
+        severity = incident.offense.severity
+
+    departure_rules = policy.departure_rules_from_trace(
+        trace, circumstance_codes=rulebook.circumstance_codes
+    )
+    if departure_rules is None:
+        departure_rules = rulebook
+    return baseline_class, severity, departure_rules
+
+
 def finalize_sanction(
     prefect,
     sanction,
@@ -195,20 +244,14 @@ def finalize_sanction(
 
         violation = sanction.violation
         incident = violation.incident
-        baseline = policy.baseline_outcome(
-            rulebook,
-            category=incident.offense.category,
-            severity=incident.offense.severity,
-            recurrence=violation.recurrence_count,
-            year_level=violation.year_level,
+        baseline_class, severity, departure_rules = _decision_basis(
+            sanction, incident, violation, rulebook
         )
-        if baseline is None:
-            raise WorkflowError("The rulebook has no unique baseline for this violation.")
 
         decision = policy.validate_departure(
-            rulebook,
-            severity=incident.offense.severity,
-            baseline_class=baseline.sanction_class,
+            departure_rules,
+            severity=severity,
+            baseline_class=baseline_class,
             final_class=final_sanction,
             circumstances=circumstances,
             justification=justification,
@@ -230,7 +273,7 @@ def finalize_sanction(
         except policy.PolicyError as error:
             raise WorkflowError(str(error)) from error
 
-        is_override = final_sanction != baseline.sanction_class
+        is_override = final_sanction != baseline_class
         sanction.final_sanction = final_sanction
         sanction.decided_by = prefect
         sanction.decided_at = now

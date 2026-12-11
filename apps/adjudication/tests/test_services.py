@@ -8,7 +8,9 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from accounts.models import Role
+from adjudication import policy
 from adjudication.models import Sanction, SanctionClass, SanctionStatus, Violation
+from adjudication.rulebook import get_rulebook
 from adjudication.services import (
     WorkflowError,
     finalize_sanction,
@@ -138,6 +140,43 @@ class FinalizationTests(TestCase):
         values.update(overrides)
         return finalize_sanction(self.prefect, sanction, **values)
 
+    def recommended_with_recorded_baseline(
+        self, *, baseline, severity="MINOR", category="CD", recurrence=3, year=2
+    ):
+        """A sanction whose stored trace shows a baseline the current rulebook may not."""
+        offense = make_offense(category=category, severity=severity)
+        incident = make_incident(student=self.student, offense=offense)
+        violation = make_violation(incident=incident, recurrence_count=recurrence, year_level=year)
+        trace = {
+            "type": "decision_tree_advisory",
+            "input": {
+                "category": category,
+                "severity": severity,
+                "recurrence": recurrence,
+                "year_level": year,
+            },
+            "rulebook": {
+                "baseline_sanction": baseline,
+                "baseline_rule_id": "R-OLD-1",
+                "baseline_section": "§4.3.1",
+                "baseline_parameters": {},
+                "permitted_outcomes": [],
+                "departure_policy": {
+                    "section": "§4.6",
+                    "justification": {"required": True},
+                    "limits": [
+                        {"limit_id": "L-1", "severity": "MINOR", "rule": "not DISMISSAL"},
+                        {
+                            "limit_id": "L-2",
+                            "severity": "GRAVE",
+                            "rule": "not below COMMUNITY_SERVICE",
+                        },
+                    ],
+                },
+            },
+        }
+        return make_sanction(violation=violation, rule_trace=json.dumps(trace))
+
     def test_matching_the_baseline_needs_no_reason_and_is_audited_as_approved(self):
         sanction = self.recommended()
         self.finalize(sanction)
@@ -180,6 +219,74 @@ class FinalizationTests(TestCase):
         self.assertEqual(sanction.service_activity, "Library")
         self.assertEqual(sanction.override_reason, reason)
         self.assertEqual(AuditTrail.objects.get().action, AuditAction.DECISION_OVERRIDDEN)
+
+    def test_a_recorded_baseline_is_accepted_without_a_reason_when_the_current_rulebook_differs(self):
+        sanction = self.recommended_with_recorded_baseline(baseline=SanctionClass.WARNING)
+        current = policy.baseline_outcome(
+            get_rulebook(),
+            category="CD",
+            severity="MINOR",
+            recurrence=3,
+            year_level=2,
+        )
+        self.assertEqual(current.sanction_class, SanctionClass.SUSPENSION)
+
+        self.finalize(sanction, final_sanction=SanctionClass.WARNING)
+
+        sanction.refresh_from_db()
+        self.assertEqual(sanction.status, SanctionStatus.FINALIZED)
+        self.assertEqual(sanction.final_sanction, SanctionClass.WARNING)
+        self.assertIsNone(sanction.override_reason)
+        self.assertEqual(AuditTrail.objects.get().action, AuditAction.DECISION_APPROVED)
+
+    def test_a_departure_from_the_recorded_baseline_still_needs_a_written_reason(self):
+        sanction = self.recommended_with_recorded_baseline(baseline=SanctionClass.WARNING)
+        audit_before = AuditTrail.objects.count()
+
+        with self.assertRaises(ValidationError):
+            self.finalize(
+                sanction,
+                final_sanction=SanctionClass.COMMUNITY_SERVICE,
+                service_activity="Library",
+                justification="   \n\t ",
+            )
+        sanction.refresh_from_db()
+        self.assertEqual(sanction.status, SanctionStatus.RECOMMENDED)
+        self.assertIsNone(sanction.final_sanction)
+        self.assertEqual(AuditTrail.objects.count(), audit_before)
+
+        reason = "Voluntary admission before the investigation."
+        self.finalize(
+            sanction,
+            final_sanction=SanctionClass.COMMUNITY_SERVICE,
+            service_activity="Library",
+            justification=f"  {reason}  ",
+        )
+        sanction.refresh_from_db()
+        self.assertEqual(sanction.status, SanctionStatus.FINALIZED)
+        self.assertEqual(sanction.final_sanction, SanctionClass.COMMUNITY_SERVICE)
+        self.assertEqual(sanction.required_hours, 30)
+        self.assertEqual(sanction.override_reason, reason)
+        self.assertEqual(AuditTrail.objects.get().action, AuditAction.DECISION_OVERRIDDEN)
+
+    def test_the_recorded_policy_still_enforces_the_hard_severity_limits(self):
+        minor = self.recommended_with_recorded_baseline(baseline=SanctionClass.WARNING)
+        with self.assertRaises(WorkflowError):
+            self.finalize(
+                minor,
+                final_sanction=SanctionClass.DISMISSAL,
+                justification="This written reason cannot override the limit.",
+            )
+
+        grave = self.recommended_with_recorded_baseline(
+            baseline=SanctionClass.COMMUNITY_SERVICE, category="PR", severity="GRAVE"
+        )
+        with self.assertRaises(WorkflowError):
+            self.finalize(
+                grave,
+                final_sanction=SanctionClass.WARNING,
+                justification="This written reason cannot override the limit.",
+            )
 
     def test_a_larger_departure_needs_only_a_written_reason(self):
         sanction = self.recommended(category="PR", severity="MAJOR")
