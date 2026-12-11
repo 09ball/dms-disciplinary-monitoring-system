@@ -1,7 +1,7 @@
 UID_GID := $(shell id -u):$(shell id -g)
 RUN_TEST := docker compose --profile test run --rm test
 
-.PHONY: setup build up down frontend frontend-test test check makemigrations migrate-check benchmark-d5
+.PHONY: setup build up down seed-demo frontend frontend-test test check makemigrations migrate-check benchmark-d5
 
 setup:
 	python3 scripts/init_env.py
@@ -15,6 +15,9 @@ up:
 
 down:
 	docker compose down
+
+seed-demo:
+	./scripts/seed_demo_accounts.sh
 
 frontend:
 	cd frontend && npm ci && npm run build
