@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
+{% block main_class %} d-flex flex-column{% endblock %}
 {% block content %}
+<div class="my-auto">
 <div class="row justify-content-center">
   <div class="col-md-5 col-lg-4">
     <h1 class="h3 mb-3">Sign in</h1>
@@ -24,5 +26,6 @@
       <button class="btn btn-primary w-100" type="submit">Sign in</button>
     </form>
   </div>
+</div>
 </div>
 {% endblock %}

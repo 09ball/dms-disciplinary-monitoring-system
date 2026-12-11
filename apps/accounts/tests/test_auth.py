@@ -82,6 +82,11 @@ class SignInTests(TestCase):
                 self.assertIn(f'{label} <span class="required-marker"', page)
         self.assertIn('<span class="required-marker" aria-hidden="true">*</span> Required', page)
 
+    def test_the_sign_in_page_is_vertically_centered_between_navbar_and_footer(self):
+        page = Client().get(reverse("accounts:login")).content.decode()
+        self.assertIn('class="container py-4 flex-grow-1 d-flex flex-column"', page)
+        self.assertIn('class="my-auto"', page)
+
 
 class RoleLandingTests(TestCase):
     def landing(self, role):

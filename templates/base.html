@@ -30,7 +30,7 @@
     </div>
   </nav>
 
-  <main class="container py-4 flex-grow-1">
+  <main class="container py-4 flex-grow-1{% block main_class %}{% endblock %}">
     {% for message in messages %}
       <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
     {% endfor %}
