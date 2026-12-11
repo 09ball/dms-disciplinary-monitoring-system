@@ -12,10 +12,11 @@
       data-allowed-extensions="{{ limits.allowed_extensions }}">
   {% csrf_token %}
   <div id="form-errors" class="alert alert-danger" role="alert" aria-live="polite"{% if not general_errors %} hidden{% endif %}>{% for message in general_errors %}<div>{{ message }}</div>{% endfor %}</div>
+  <p class="form-text"><span class="required-marker" aria-hidden="true">*</span> Required</p>
 
   <div class="row g-3">
     <div class="col-md-6">
-      <label class="form-label" for="{{ form.student_number.id_for_label }}">Student number</label>
+      <label class="form-label" for="{{ form.student_number.id_for_label }}">Student number <span class="required-marker" aria-hidden="true">*</span></label>
       <input class="form-control" type="text" name="student_number" id="{{ form.student_number.id_for_label }}"
              value="{{ form.student_number.value|default:'' }}" maxlength="20" autocomplete="off" required>
       <div class="field-error" data-error-for="student_number"{% if not errors.student_number %} hidden{% endif %}>{% for message in errors.student_number %}<div>{{ message }}</div>{% endfor %}</div>
@@ -23,26 +24,26 @@
     </div>
 
     <div class="col-md-6">
-      <label class="form-label" for="{{ form.offense.id_for_label }}">Offense</label>
+      <label class="form-label" for="{{ form.offense.id_for_label }}">Offense <span class="required-marker" aria-hidden="true">*</span></label>
       {{ form.offense }}
       <div class="field-error" data-error-for="offense"{% if not errors.offense %} hidden{% endif %}>{% for message in errors.offense %}<div>{{ message }}</div>{% endfor %}</div>
     </div>
 
     <div class="col-md-6">
-      <label class="form-label" for="{{ form.incident_datetime.id_for_label }}">When it happened</label>
+      <label class="form-label" for="{{ form.incident_datetime.id_for_label }}">When it happened <span class="required-marker" aria-hidden="true">*</span></label>
       {{ form.incident_datetime }}
       <div class="field-error" data-error-for="incident_datetime"{% if not errors.incident_datetime %} hidden{% endif %}>{% for message in errors.incident_datetime %}<div>{{ message }}</div>{% endfor %}</div>
     </div>
 
     <div class="col-md-6">
-      <label class="form-label" for="{{ form.location.id_for_label }}">Where</label>
+      <label class="form-label" for="{{ form.location.id_for_label }}">Where <span class="required-marker" aria-hidden="true">*</span></label>
       <input class="form-control" type="text" name="location" id="{{ form.location.id_for_label }}"
              value="{{ form.location.value|default:'' }}" maxlength="200" required>
       <div class="field-error" data-error-for="location"{% if not errors.location %} hidden{% endif %}>{% for message in errors.location %}<div>{{ message }}</div>{% endfor %}</div>
     </div>
 
     <div class="col-12">
-      <label class="form-label" for="{{ form.description.id_for_label }}">What happened</label>
+      <label class="form-label" for="{{ form.description.id_for_label }}">What happened <span class="required-marker" aria-hidden="true">*</span></label>
       <textarea class="form-control" name="description" id="{{ form.description.id_for_label }}" rows="5" maxlength="4000" required>{{ form.description.value|default:'' }}</textarea>
       <div class="field-error" data-error-for="description"{% if not errors.description %} hidden{% endif %}>{% for message in errors.description %}<div>{{ message }}</div>{% endfor %}</div>
     </div>

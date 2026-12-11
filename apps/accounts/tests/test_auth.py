@@ -75,6 +75,13 @@ class SignInTests(TestCase):
         self.sign_in()
         self.assertEqual(self.client.get(reverse("accounts:login")).status_code, 302)
 
+    def test_required_fields_are_marked_with_a_legend(self):
+        page = Client().get(reverse("accounts:login")).content.decode()
+        for label in ("Username", "Password"):
+            with self.subTest(label=label):
+                self.assertIn(f'{label} <span class="required-marker"', page)
+        self.assertIn('<span class="required-marker" aria-hidden="true">*</span> Required', page)
+
 
 class RoleLandingTests(TestCase):
     def landing(self, role):

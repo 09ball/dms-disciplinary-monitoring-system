@@ -121,6 +121,20 @@ class PrefectPortalTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Sanction.objects.count(), 0)
 
+    def test_the_finalize_form_marks_only_the_final_sanction_as_required(self):
+        self.client.post(reverse("adjudication:substantiate", args=[self.incident.pk]))
+        sanction = Sanction.objects.get()
+        page = self.client.get(reverse("adjudication:sanction_detail", args=[sanction.pk])).content.decode()
+        self.assertIn('Final sanction <span class="required-marker"', page)
+        for label in (
+            "Community Service activity (if chosen)",
+            "Circumstances (optional context)",
+            "Written reason for a departure",
+        ):
+            with self.subTest(label=label):
+                self.assertNotIn(f'{label} <span class="required-marker"', page)
+        self.assertIn('<span class="required-marker" aria-hidden="true">*</span> Required', page)
+
 
 class AppealDocumentAccessTests(TestCase):
     def setUp(self):

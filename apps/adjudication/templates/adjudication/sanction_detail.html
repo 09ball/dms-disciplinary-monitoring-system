@@ -82,9 +82,10 @@
   <div class="card-body">
     <form method="post" action="{% url 'adjudication:finalize' sanction.sanction_id %}">
       {% csrf_token %}
+      <p class="form-text"><span class="required-marker" aria-hidden="true">*</span> Required</p>
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label" for="id_final_sanction">Final sanction</label>
+          <label class="form-label" for="id_final_sanction">Final sanction <span class="required-marker" aria-hidden="true">*</span></label>
           <select class="form-select" name="final_sanction" id="id_final_sanction" required>
             {% for code, label in sanction_classes %}
               <option value="{{ code }}"{% if code == rulebook_trace.baseline_sanction %} selected{% endif %}>{{ label }}</option>
