@@ -9,13 +9,14 @@
       {% if form.non_field_errors %}
         <div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>
       {% endif %}
+      <p class="form-text"><span class="required-marker" aria-hidden="true">*</span> Required</p>
       <div class="mb-3">
-        <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+        <label class="form-label" for="{{ form.username.id_for_label }}">Username <span class="required-marker" aria-hidden="true">*</span></label>
         <input class="form-control" type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
                autocomplete="username" autofocus required value="{{ form.username.value|default:'' }}">
       </div>
       <div class="mb-3">
-        <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+        <label class="form-label" for="{{ form.password.id_for_label }}">Password <span class="required-marker" aria-hidden="true">*</span></label>
         <input class="form-control" type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
                autocomplete="current-password" required>
       </div>

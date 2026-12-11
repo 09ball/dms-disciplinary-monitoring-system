@@ -1,2 +1,3 @@
 .field-error { color: var(--bs-danger); font-size: 0.875rem; }
+.required-marker { color: var(--bs-danger); font-weight: 600; }
 .field-error[hidden] { display: none; }

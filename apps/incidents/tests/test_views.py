@@ -183,6 +183,14 @@ class IncidentFormTests(PortalTestCase):
         self.assertIn("Conduct &amp; Decorum", page)
         self.assertIn("Dress code", page)
 
+    def test_required_fields_are_marked_and_the_optional_evidence_field_is_not(self):
+        page = self.client.get(reverse("incidents:incident_create")).content.decode()
+        for label in ("Student number", "Offense", "When it happened", "Where", "What happened"):
+            with self.subTest(label=label):
+                self.assertIn(f'{label} <span class="required-marker"', page)
+        self.assertNotIn('Evidence (optional) <span class="required-marker"', page)
+        self.assertIn('<span class="required-marker" aria-hidden="true">*</span> Required', page)
+
 
 class SubmitReportThroughThePortalTests(PortalTestCase):
     def test_a_valid_report_with_evidence_is_filed_and_shown(self):
