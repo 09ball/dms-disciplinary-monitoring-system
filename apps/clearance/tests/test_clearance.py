@@ -69,9 +69,19 @@ class ClearancePortalTests(TestCase):
         response = client.get(reverse("clearance:lookup"), {"student_number": self.student.student_number})
         self.assertEqual(response.status_code, 200)
         page = response.content.decode()
-        self.assertIn("Pending Sanction", page)
+        self.assertIn("Student HSU-2030-0001 has a pending sanction.", page)
         for secret in ("Private Person", "Secret offense", "confidential narrative", "SUSPENSION", "3 day"):
             self.assertNotIn(secret, page)
+
+    def test_a_cleared_student_is_named_in_a_full_sentence(self):
+        cleared = make_student(student_number="HSU-2030-0002", full_name="Another Private Person")
+        client = Client()
+        client.force_login(self.officer)
+        response = client.get(reverse("clearance:lookup"), {"student_number": cleared.student_number.lower()})
+        self.assertEqual(response.status_code, 200)
+        page = response.content.decode()
+        self.assertIn("Student HSU-2030-0002 is clear.", page)
+        self.assertNotIn("Another Private Person", page)
 
     def test_only_clearance_staff_reach_the_portal(self):
         url = reverse("clearance:lookup")

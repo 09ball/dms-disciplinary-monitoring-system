@@ -5,8 +5,8 @@
 {% endblock %}
 {% block content %}
 <h1 class="h3 mb-3">Clearance lookup</h1>
-<p class="text-body-secondary">This desk returns standing only: Cleared or Pending Sanction. It never shows a
-student's identity, incident narrative, sanction class or appeal details.</p>
+<p class="text-body-secondary">This desk returns standing only: clear or pending sanction. It never shows a
+student's name, incident narrative, sanction class or appeal details.</p>
 
 <form method="get" class="row g-2 mb-4">
   <div class="col-sm-6">
@@ -22,7 +22,7 @@ student's identity, incident narrative, sanction class or appeal details.</p>
 {% if result %}
   {% if result.found %}
     <div class="alert {% if result.standing == 'CLEARED' %}alert-success{% else %}alert-warning{% endif %}" role="status">
-      {% if result.standing == "CLEARED" %}Cleared{% else %}Pending Sanction{% endif %}
+      {% if result.standing == "CLEARED" %}Student {{ student_number }} is clear.{% else %}Student {{ student_number }} has a pending sanction.{% endif %}
     </div>
   {% else %}
     <div class="alert alert-secondary" role="status">No student record found for that number.</div>
