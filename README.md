@@ -9,6 +9,25 @@ Reporter, Prefect, student and clearance workflows share Django sessions and rol
 The rulebook remains authoritative, the Decision Tree is experimental advice and never finalizes a
 sanction.
 
+## Tech stack
+
+- **Backend:** Python 3.12 (`python:3.12-slim-bookworm`), Django 5.2.19, Gunicorn 27.0.1, and
+  SQL Server access through `mssql-django` 2.0.0 / `pyodbc` 5.5.0 with Microsoft ODBC Driver 18.
+  The advisory decision tree uses scikit-learn 1.9.1 and joblib 1.6.0. Runtime pins are in
+  `requirements.txt`.
+- **Frontend:** TypeScript 7.0.2 compiled to static JavaScript with Bootstrap 5.3.9 vendored at
+  build time on Node 24 (`node:24-slim`); there is no SPA framework. Tests use Node's built-in
+  `node --test` runner with jsdom 31.0.1, and the `typecheck`, `build`, and `test` scripts live in
+  `frontend/package.json`.
+- **Infrastructure:** SQL Server 2022 Developer CU20 and nginx 1.27-alpine for TLS 1.3, HTTP/2,
+  static files, and login rate limiting. Docker Compose adds one-shot `db-init` and `migrate`
+  services with internal networks and volumes (`compose.yaml`). Image stages are in `Dockerfile`.
+- **Storage and tooling:** A filesystem-backed evidence store tracks uploads as a JSON list of
+  relative paths, and simulated SIS data lives in `simulated_sis/students.json`. Verification uses
+  the Django test runner, `make` targets, `npm test`, and `scripts/smoke_test.sh`. Sessions rely on
+  Django defaults with secure-cookie and proxy settings; there is no Redis, Celery, or cache
+  service, and no CI workflow is configured.
+
 ## Demo accounts
 
 Create one ready-to-use login per role with:
